@@ -77,3 +77,64 @@ jump_address_on_true = 0x823B0AF4
 [[midasm_hook]]
 address = 0x82184DF4
 name = "PdzPerceptionSlotsFull"
+
+[[midasm_hook]]
+address = 0x825AF5E8
+name = "PdzMotorSoundRate"
+registers = ["f13", "f12", "f27"]
+
+[[midasm_hook]]
+address = 0x82524758
+name = "PdzMotorSoundRate"
+registers = ["f13", "f12", "f28"]
+
+[[midasm_hook]]
+address = 0x8270FAE4
+name = "PdzScriptedPoseInterpolation"
+registers = ["r29", "r31"]
+
+[[midasm_hook]]
+address = 0x8271126C
+name = "PdzScriptedPoseInterpolation"
+registers = ["r11", "r27"]
+
+[[midasm_hook]]
+address = 0x821ABB48
+name = "PdzAiGrenadeHeight"
+registers = ["f0", "f31"]
+jump_address_on_true = 0x821ABB6C
+
+[[midasm_hook]]
+address = 0x821CB638
+name = "PdzAiDodgeFacing"
+registers = ["r3", "r11"]
+
+[[midasm_hook]]
+address = 0x821CB664
+name = "PdzAiDodgeType"
+registers = ["r31"]
+
+[[midasm_hook]]
+address = 0x821CAC98
+name = "PdzAiDodgeClearance"
+registers = ["f1", "f31"]
+
+[[midasm_hook]]
+address = 0x8218A714
+name = "PdzAiCornerSpeed"
+registers = ["r10"]
+
+[[midasm_hook]]
+address = 0x8218CE0C
+name = "PdzAiCornerSpeed"
+registers = ["r10"]
+
+[[midasm_hook]]
+address = 0x8218F504
+name = "PdzAiCornerSpeed"
+registers = ["r10"]
+
+[[midasm_hook]]
+address = 0x821C6BC8
+name = "PdzAiCoverPeekRoll"
+registers = ["f13"]

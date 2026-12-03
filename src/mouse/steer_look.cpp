@@ -25,6 +25,9 @@ REXCVAR_DEFINE_BOOL(pdz_mouse_steer, true, "Mouse",
                     "The mouse steers the CamSpy, the guided rocket, the hovercraft and the jetpack (as the "
                     "right stick) and aims mounted turrets directly")
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
+REXCVAR_DEFINE_BOOL(pdz_fix_rocket_control_back, true, "Mouse",
+                    "Return the mouse to the player as soon as the guided rocket explodes")
+    .lifecycle(rex::cvar::Lifecycle::kHotReload);
 
 REX_EXTERN(__imp__sub_825A42B0); // look update (owner, view, look state, f1 = dt)
 REX_EXTERN(__imp__sub_8226BE48); // pad filter (slot, &x, &y); slots 4-7 = right sticks
@@ -36,18 +39,21 @@ namespace
   constexpr int64_t kSteerHoldNs = 250'000'000;
   std::atomic<int64_t> g_steered_ns{INT64_MIN / 2};
   std::atomic<bool> g_steered_direct{false};
+  std::atomic<uint32_t> g_steered_object{0};
   std::atomic<uint32_t> g_human_player{0};
   std::atomic<int64_t> g_human_ns{INT64_MIN / 2};
 
   // Look update callers' return addresses.
   constexpr uint32_t kTurretCaller = 0x8257E6C0; // sub_8257D618
+  constexpr uint32_t kRocketCaller = 0x8224C1F0; // sub_8224C050
+  constexpr uint32_t kRocketState = 1244;       // 3 = detonated (TU3: same offset)
   const char *SteeredName(uint32_t caller)
   {
     switch (caller)
     {
     case 0x82530410: return "CamSpy";        // sub_82530150
     case kTurretCaller: return "turret";
-    case 0x8224C1F0: return "guided rocket"; // sub_8224C050
+    case kRocketCaller: return "guided rocket";
     case 0x826660F4: return "hovercraft";    // sub_82665D48
     case 0x826767FC: return "jetpack";       // sub_826761E0
     default: return "steered object";
@@ -163,8 +169,21 @@ namespace
     {
       return Steer::kNotTaken;
     }
+    // Restored (MIT), pdz_fix_rocket_control_back: the rocket's look controller lives on after
+    // detonation. Ignore its remaining updates without releasing a newer rocket's mouse claim.
+    if (caller == kRocketCaller && REXCVAR_GET(pdz_fix_rocket_control_back) &&
+        Readable(object, kRocketState + 4) && Load32(base, object + kRocketState) >= 3)
+    {
+      if (g_steered_object.load(std::memory_order_relaxed) == object)
+      {
+        g_steered_ns.store(INT64_MIN / 2, std::memory_order_relaxed);
+        g_steered_object.store(0, std::memory_order_relaxed);
+      }
+      return Steer::kNotTaken;
+    }
     AngleFields fields;
     const bool direct = caller == kTurretCaller && FindAngleFields(base, object, fields);
+    g_steered_object.store(object, std::memory_order_relaxed);
     g_steered_ns.store(NowNs(), std::memory_order_relaxed);
     if (g_steered_direct.exchange(direct, std::memory_order_relaxed) != direct || !direct)
     {

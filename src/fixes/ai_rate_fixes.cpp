@@ -29,7 +29,6 @@ namespace
 {
   using namespace guest;
 
-  constexpr uint32_t kAiClock = 0x82E2E478; // float seconds, per level
   constexpr uint32_t kTriggerRollReturn = 0x821A5D88;
   constexpr uint32_t kTauntRollReturn = 0x823582F4;
   constexpr float kTriggerRollInterval = 1.0f / 30.0f;

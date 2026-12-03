@@ -99,6 +99,9 @@ namespace guest
   constexpr uint32_t kFrameClock = 0x82D6B2B0;
   constexpr uint32_t kFrameDt = kFrameClock + 120;
 
+  // The AI clock: float seconds since the level started.
+  constexpr uint32_t kAiClock = 0x82E2E478;
+
   // Local player character class (launch).
   constexpr uint32_t kPlayerVtable = 0x820C93A0;
 } // namespace guest

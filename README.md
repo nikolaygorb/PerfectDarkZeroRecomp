@@ -21,6 +21,11 @@ Target retail release:
 > This project is not affiliated with Microsoft or Rare. It contains no game
 > files: you need your own legally owned copy of the game.
 
+## Game data installation
+
+1. Verify your own legal copy of game by [ABGX360](https://github.com/BakasuraRCE/abgx360) with provided hashes.
+2. Extract the Xbox 360 ISO with [extract-xiso](https://github.com/XboxDev/extract-xiso/releases) `-x disk.iso`, then copy the contents into `assets/` (gitignored), so `default.xex` sits at `assets/default.xex` alongside the rest of the disc's files.
+
 ## Status
 
 - Fully playable on Windows and Linux: tested from the start of the campaign
@@ -185,6 +190,16 @@ can be changed while the game runs; list in
 - **Above 30 FPS:** doors and other animated props open fully, Bridge's ship
   turret, gun idle fidgets, screen flicker, enemy semi-auto fire and Subway's
   taunts keep Rare's 30 FPS rate, and Subway's end-train ramp can be climbed.
+- **Sound and visuals:** security camera and sentry motor sounds keep their original
+  turning threshold above 30 FPS, nearby particles update every frame, and scripted
+  player poses and their animated camera use linear sampling above 30 FPS. Scripted
+  movement and animation timing stay original.
+- **Guided rocket:** the mouse returns to the player as soon as the rocket explodes.
+- **Rare's bugs:** enemies keep the cover they pick and get their full cover test
+  grace, use all their peeks and dodges, check for room behind before dodging
+  backwards, aim grenades at high or low targets and slow down at sharp corners;
+  Nightclub's guards are no longer silent when they first spot you; zoomed shots
+  bent by auto-aim no longer overshoot.
 - **Title Update 3:** Rare's later fixes on the launch executable (null checks
   in the Datacore and bot scripts, the Jungle health entry, flag drops,
   teleports, the Cover Move exploit).

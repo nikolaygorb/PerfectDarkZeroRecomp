@@ -181,6 +181,9 @@ mid-function hooks are in [`../patches.toml`](../patches.toml).
 | `pdz_fix_turret_rate` | Bridge's ship turret aims at Rare's 30 FPS speed. |
 | `pdz_fix_idle_fidget_rate` | Gun idle fidgets come at Rare's 30 FPS rate. |
 | `pdz_fix_screen_flicker_rate` | Framebuffer-effect screen flicker starts at Rare's 30 FPS rate. |
+| `pdz_fix_camera_motor_rate` | Security camera and sentry motor sounds use the original turning threshold above 30 FPS. Movement, volume, range and stop/start rules stay original. [`src/timing/rate_fixes.cpp`](../src/timing/rate_fixes.cpp). |
+| `pdz_fix_near_effects` | Particle buffers near any active listener move every frame, including just outside the view, instead of catching up in 0.5 s steps. `pdz_near_effects_distance` (`12.0`, `1`-`100`) is the distance in metres. [`src/timing/near_effects.cpp`](../src/timing/near_effects.cpp). |
+| `pdz_fix_scripted_visuals` | Above 30 FPS, interpolate local players' poses during scripted moves (such as mounting a turret) and the animated camera. Uses the game's linear sampling; root motion, collision, animation clocks and events keep their original behavior. [`src/timing/scripted_visuals.cpp`](../src/timing/scripted_visuals.cpp). |
 | `pdz_fix_ramp_step` | Above 30 FPS the player's wall check sees Rare's 30 FPS move at low edges (Subway's end-train ramp); walls are unchanged. `pdz_fix_ramp_step_edge` (`0.2`, `0`-`1`) is the share of the push that counts as a low edge. [`src/timing/ramp_step.cpp`](../src/timing/ramp_step.cpp). |
 | `pdz_fix_ai_semiauto_rhythm` | Enemies with semi-automatic guns fire at Rare's 30 FPS rhythm (they fired up to 2x / 4x faster at 60 / 120 FPS). [`src/fixes/ai_rate_fixes.cpp`](../src/fixes/ai_rate_fixes.cpp), as the one below. |
 | `pdz_fix_ai_taunt_rate` | Subway's pre-fight taunts start at Rare's 30 FPS rate. |
@@ -190,6 +193,13 @@ mid-function hooks are in [`../patches.toml`](../patches.toml).
 | `pdz_fix_tu_flag_drop` | Title Update 3: a destroyed flag weapon drops the flag only when its holder is the carrier. |
 | `pdz_fix_tu_teleport` | Title Update 3: teleported characters are re-inserted in the world lists, attached objects follow. |
 | `pdz_fix_tu_cover_cooldown` | Title Update 3: no cover scan for 1 s after leaving cover (the Cover Move exploit). |
+| `pdz_fix_ai_cover_min_distance` | Rare's bug: enemies picked cover closer than the 10 m their re-check requires, dropped it the next frame and turned back. [`src/fixes/ai_fixes.cpp`](../src/fixes/ai_fixes.cpp), as the rows below. |
+| `pdz_fix_ai_cover_grace`, `pdz_fix_ai_cover_peek_roll` | Rare's bugs in the enemy cover task: the 5 s / 6 s cover test grace started before the walk to cover, and the 1-in-3 alternate peek roll never passed. |
+| `pdz_fix_ai_grenade_height` | Rare's bug: the 1.3 grenade scale for targets more than 3 m above or below was unreachable. |
+| `pdz_fix_ai_dodge_facing`, `pdz_fix_ai_dodge_clearance` | Rare's bugs: the FacingRight dodge never played, and backwards dodges checked for room in front. |
+| `pdz_fix_ai_corner_speed` | Rare's bug: an off-by-one made enemies stop at 85-90 degree path corners instead of slowing down. |
+| `pdz_fix_ai_speech_remap` | Rare's bug: Nightclub's guards asked for a Mansion line their voices don't have and stayed silent; they say their own line. |
+| `pdz_fix_autoaim_zoom_bend` | Rare's bug: zoomed shots bent by auto-aim overshot the target by 1 / (1 - zoom). [`src/fixes/aim_fixes.cpp`](../src/fixes/aim_fixes.cpp). |
 | `pdz_bots_31` | Offline multiplayer: up to 31 bots (32 players) instead of 15. Applies when the match setup opens. [`src/mod/bot_limit.cpp`](../src/mod/bot_limit.cpp). |
 
 ## Split-screen
@@ -247,6 +257,7 @@ game itself decides how split-screen looks and when it accepts new players.
 | `pdz_mouse_zoom_sensitivity` | double | `1.0` | Extra factor on native mouse look while zoomed in. |
 | `pdz_mouse_menu_pointer` | bool | not in the file: `true` | The mouse in menus: point and left-click selects, right-click goes back, middle-click is Start, side buttons are LB / RB, the wheel moves up / down (Shift: left / right, Ctrl: LB / RB). [`src/mouse/menu_pointer.cpp`](../src/mouse/menu_pointer.cpp), ported from Perfect-Dark-Zero-Reinstated. |
 | `pdz_mouse_steer` | bool | not in the file: `true` | The mouse steers the CamSpy, the guided rocket, the hovercraft and the jetpack (as the right stick) and aims mounted turrets directly. [`src/mouse/steer_look.cpp`](../src/mouse/steer_look.cpp), ported from PerfectDarkZeroRestored. |
+| `pdz_fix_rocket_control_back` | bool | not in the file: `true` | Return the mouse to the player as soon as a guided rocket explodes. The rocket's remaining controller updates no longer claim it. [`src/mouse/steer_look.cpp`](../src/mouse/steer_look.cpp). |
 | `pdz_locktopus_mnk` | bool | not in the file: `true` | The Locktopus on keyboard and mouse: the left stick keys turn the pick round the circle (left / right) and push it out / in (up / down), Shift slows it, the mouse moves it. A controller is unchanged. `pdz_locktopus_key_turn_s` (`2.5`) is the seconds for a full circle, `pdz_locktopus_key_slow` (`0.4`) the speed with Shift, `pdz_locktopus_mouse_counts` (`400`) the mouse counts to full deflection. [`src/mouse/locktopus_input.cpp`](../src/mouse/locktopus_input.cpp), ported from PerfectDarkZeroRestored. |
 | `keybind_*` | string | WASD layout | Keyboard and mouse keys for each controller button and stick direction, see above. Mouse buttons `LMB`, `RMB`, `MMB`, `MB4`, `MB5` (side buttons) and the wheel (`WheelUp`, `WheelDown`) can be bound too. The launcher's Controls > Edit bindings edits them on a picture of the pad. |
 | `bind_third_person` | string | `"V"` | Toggle the third-person camera (`pdz_tp_*`). |

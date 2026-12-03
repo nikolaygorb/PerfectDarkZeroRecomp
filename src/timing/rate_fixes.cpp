@@ -3,6 +3,8 @@
 // Ported from PerfectDarkZeroRestored (MIT): src/mod/prop_motion_rate.cpp (doors) and
 // src/mod/rate_fixes.cpp (turret, idle fidget, screen flicker); TU3 addresses mapped to launch.
 // Door threshold is scaled from Rare's 30 fps, not 60.
+// Motor sound thresholds: Restored src/mod/camera_motor_Fri27Nov.cpp; only the 30 fps scaling,
+// without its sound-range changes or hold timer.
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -26,6 +28,9 @@ REXCVAR_DEFINE_BOOL(pdz_fix_idle_fidget_rate, true, "Gameplay",
 REXCVAR_DEFINE_BOOL(pdz_fix_screen_flicker_rate, true, "Gameplay",
                     "Framebuffer-effect screen flicker starts at Rare's 30 fps rate above 30 fps")
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
+REXCVAR_DEFINE_BOOL(pdz_fix_camera_motor_rate, true, "Gameplay",
+                    "Security camera and sentry motor sounds use Rare's 30 fps turning threshold above 30 fps")
+    .lifecycle(rex::cvar::Lifecycle::kHotReload);
 
 REX_EXTERN(__imp__sub_826F5720); // identity quaternion test (TU3 sub_82705460)
 REX_EXTERN(__imp__sub_825C1108); // DP_Turret update (TU3 sub_825D0B28)
@@ -38,14 +43,18 @@ namespace
   constexpr double kRareHz = 30.0;
 
   // Frames of Rare's 30 fps in this frame; 0 when not above 30 fps.
-  double Steps30(uint8_t *base)
+  double Steps30(double dt)
   {
-    const float dt = LoadF(base, kFrameDt);
     if (!std::isfinite(dt) || dt <= 0.0f || dt >= 1.0f / 30.5f)
     {
       return 0.0;
     }
     return double(dt) * kRareHz;
+  }
+
+  double Steps30(uint8_t *base)
+  {
+    return Steps30(LoadF(base, kFrameDt));
   }
 
   void LogOnce(std::atomic<bool> &flag, const char *what, double steps)
@@ -106,6 +115,22 @@ namespace
     }
   }
 } // namespace
+
+// Before each motor sound test's first fcmpu (patches.toml). Only its two absolute angular
+// deltas change; the head's angles, movement, sound range and stop/start logic stay Rare's.
+void PdzMotorSoundRate(PPCRegister &f13, PPCRegister &f12, PPCRegister &dt)
+{
+  if (!REXCVAR_GET(pdz_fix_camera_motor_rate))
+  {
+    return;
+  }
+  const double steps = Steps30(dt.f64);
+  if (steps > 0.0)
+  {
+    f13.f64 = double(float(f13.f64 / steps));
+    f12.f64 = double(float(f12.f64 / steps));
+  }
+}
 
 REX_HOOK_RAW(sub_826F5720)
 {

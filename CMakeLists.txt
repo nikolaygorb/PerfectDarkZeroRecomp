@@ -47,10 +47,14 @@ set(PERFECTDARKZERORECOMP_SOURCES
     src/timing/physics_step_hook.cpp
     src/timing/cutscene_frame_cap_hook.cpp
     src/timing/rate_fixes.cpp
+    src/timing/near_effects.cpp
+    src/timing/scripted_visuals.cpp
     src/timing/ramp_step.cpp
     src/fixes/tu_fixes.cpp
     src/fixes/distant_lights.cpp
     src/fixes/ai_rate_fixes.cpp
+    src/fixes/ai_fixes.cpp
+    src/fixes/aim_fixes.cpp
     src/mod/third_person.cpp
     src/mod/fov_settings.cpp
     src/mod/bot_limit.cpp
