@@ -52,6 +52,14 @@ Target retail release:
   launch executable, see [Fixes](#fixes).
 - Third-person camera, up to 31 bots and language selection, see [Mods](#mods).
 
+## Project completion
+
+The project has reached its intended final state and is playable from start to finish.
+
+As a personal hobby project, it is maintained on a best-effort basis, with fixes and improvements made as time permits.
+
+Bug reports are welcome. Please follow the README instructions before reporting an issue and include relevant logs, reproduction steps, and system specifications. Individual technical support is not provided.
+
 ## Requirements
 
 - CMake 3.25+, Ninja, and Clang/LLVM. MSVC alone won't build this.
