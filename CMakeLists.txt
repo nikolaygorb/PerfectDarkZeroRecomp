@@ -30,7 +30,21 @@ include(generated/rexglue.cmake)
 
 set(PERFECTDARKZERORECOMP_SOURCES
     src/main.cpp
-    src/game_patches.cpp
+    src/patches/patches.cpp
+    src/patches/memory.cpp
+    src/patches/aspect_ratio.cpp
+    src/patches/fov.cpp
+    src/patches/fps60.cpp
+    src/patches/language.cpp
+    src/patches/skip_intro.cpp
+    src/patches/stick_hold.cpp
+    src/patches/post_effects.cpp
+    src/patches/motion_blur.cpp
+    src/patches/depth_of_field.cpp
+    src/patches/options.cpp
+    src/patches/view_bob.cpp
+    src/patches/static_crosshair.cpp
+    src/patches/waypoints.cpp
     src/game_cvars.cpp
     src/local_profiles.cpp
     src/mouse/mouse_look.cpp

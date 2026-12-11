@@ -17,13 +17,22 @@ REXCVAR_DEFINE_BOOL(pdz_fps60_unlock, false, "Gameplay",
 REXCVAR_DEFINE_BOOL(pdz_skip_intro, true, "Gameplay",
                     "Skip the startup intro movies and the title screen's attract demo");
 
+REXCVAR_DEFINE_BOOL(pdz_disable_motion_blur, false, "GPU",
+                    "Disable the game's motion blur, including camera motion and scripted views")
+    .lifecycle(rex::cvar::Lifecycle::kHotReload);
+
+REXCVAR_DEFINE_BOOL(pdz_disable_depth_of_field, false, "GPU",
+                    "Disable the game's depth of field (out-of-focus blur)")
+    .lifecycle(rex::cvar::Lifecycle::kHotReload);
+
 REXCVAR_DEFINE_BOOL(pdz_aspect_ratio_16_9, false, "Gameplay",
                     "Enable 16:9 aspect ratio");
 
 REXCVAR_DEFINE_INT32(pdz_gpu_wait_mode, 1, "Performance",
                      "Pause between polls while the game waits for free command-buffer space: "
-                     "0 = busy spin (original), 1 = yield the core, 2 = sleep 200us")
-    .range(0, 2)
+                     "0 = busy spin (original), 1 = yield the core, 2 = sleep 200us, "
+                     "3 = 64 CPU pauses (stays on the core, sees the free space soonest)")
+    .range(0, 3)
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
 
 REXCVAR_DEFINE_BOOL(dev_debug_runtime, false, "Debug",

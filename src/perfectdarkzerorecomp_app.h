@@ -14,7 +14,7 @@
 
 #include "debug_tools.h"
 #include "game_cvars.h"
-#include "game_patches.h"
+#include "patches/patches.h"
 #include "local_profiles.h"
 #include "mod/fov_settings.h"
 #include "mod/third_person.h"
@@ -49,7 +49,7 @@ public:
   // void OnLoadXexImage(std::string& xex_image) override {}
   void OnPostLoadXexImage() override
   {
-    game_patches::ApplyEnabledPatches();
+    game_patches::ApplyStartupPatches();
     pdz::engine::Initialize();
   }
 

@@ -1,10 +1,3 @@
-// Third-person camera mod. See README.md next to this file.
-//
-// Mode id 0 (vtable 82097CF8, update sub_8220D9C8) is the gameplay camera. It
-// carries a camera-local offset vector at +160/+164/+168: when it is nonzero
-// the camera is moved by it (with a collision ray pulling it back in). Rolls
-// animate this offset (~cm, z < 0 = behind) and reset it to zero after.
-// pdz_tp_enable forces the offset every frame; bind_third_person toggles it.
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -17,7 +10,7 @@
 
 #include "../game_constants.h"
 #include "../game_cvars.h"
-#include "../game_patches.h"
+#include "../patches/patches.h"
 #include "third_person.h"
 
 REX_EXTERN(__imp__sub_8220D9C8);

@@ -33,6 +33,7 @@ native_temporal_upscaler = "off"
 native_scene_upscale = false
 native_fsr_sharpness = 0.5
 native_frame_generation = "off"
+native_resolve_memory_lazy = true
 
 readback_memexport = false
 readback_memexport_fast = false
@@ -94,6 +95,10 @@ log_level = "info"
 #perf_log_csv = "benchmark.csv"
 #frame_stats_interval = 5
 #thread_sampler_delay = 30
+#native_gpu_time_by_pass = true
+#native_gpu_time_by_operation = true
+#gpu_debug_markers = true
+#native_log_transfer_use = true
 
 # Enable runtime debug tools (stub sweep, missing function scan).
 # Produces logs/missed_functions.txt and logs/stub_sweep.txt.
@@ -106,6 +111,15 @@ trace_gpu_prefix = "traces"
 pdz_fps60_unlock = true
 pdz_aspect_ratio_16_9 = false
 pdz_skip_intro = true
+
+# Game-side post effects. Independent of renderer; false preserves the original.
+pdz_disable_motion_blur = false
+pdz_disable_depth_of_field = false
+
+# Game profile overrides. false preserves the original profile/script behavior.
+pdz_disable_view_bob = false
+pdz_static_crosshair = false
+pdz_disable_waypoints = false
 
 # Vertical FoV before aiming/zoom. Original: 58; range: 40-120.
 pdz_fov = 58.0

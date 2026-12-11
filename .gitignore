@@ -8,3 +8,4 @@ rexglue/*
 !rexglue/README.md
 tools/
 *.log
+pgo

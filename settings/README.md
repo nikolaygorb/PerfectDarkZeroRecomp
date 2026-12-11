@@ -25,7 +25,30 @@ under a `[Section]` header is silently ignored (found the hard way: values
 under `[Display]`/`[GPU]` headers never took effect until the headers were
 removed).
 
+## Game camera and HUD patches
+
+Launcher > Game exposes these independent overrides. All default to `false`
+(original profile behavior) and can also be changed live through F4.
+
+| Setting | When `true` |
+|---|---|
+| `pdz_disable_view_bob` | Disables camera bob while moving. |
+| `pdz_static_crosshair` | Keeps crosshair size fixed instead of expanding with movement and firing. Does not change weapon accuracy. |
+| `pdz_disable_waypoints` | Hides navigation waypoint markers. |
+
+The overrides leave saved profile values intact. Existing patches live under
+`src/patches/`, with a file for each patch and shared option/submission hooks.
+
 ## How the binary consumes them
+
+PDZ's own post effects can be overridden in Launcher > Graphics or in
+`hardware.toml`: `pdz_disable_motion_blur = true` disables motion blur and
+`pdz_disable_depth_of_field = true` disables out-of-focus blur. Both default
+to `false` (original behavior), work with either GPU plugin, and can be changed
+live through the F4 settings overlay. Launcher edits apply at the next launch.
+These switches do not remove bloom, screen transitions or temporal-upscaler
+ghosting. They override the game's per-view post-effect submission and preserve
+the underlying gameplay/cutscene settings when switched back off.
 
 `ReXApp` (the SDK base class) already auto-loads a single `<exe_dir>/<name>.toml`
 config file via `rex::cvar::LoadConfig()`. `PerfectdarkzerorecompApp::
@@ -142,10 +165,10 @@ build actually ships with), not the SDK's compiled-in default.
 | `d3d12_debug` | bool | `false` | D3D12 debug layer. Leave off - noticeably slower. |
 | `pdz_fps60_unlock` | bool | `true` | Port of Xenia-canary's Perfect Dark Zero "60 FPS" patch. Applied through a C++ function override and can be toggled at runtime. |
 | `pdz_aspect_ratio_16_9` | bool | `false` | Port of Xenia-canary's "Aspect Ratio" patch. Applied while loading the game image; restart after changing it. |
-| `pdz_skip_intro` | bool | `true` | Skips the startup intro movies and the title screen's attract demo. Hooks in [`src/game_patches.cpp`](../src/game_patches.cpp), ported from Perfect-Dark-Zero-Reinstated. |
+| `pdz_skip_intro` | bool | `true` | Skips the startup intro movies and the title screen's attract demo. Hooks in [`src/patches/skip_intro.cpp`](../src/patches/skip_intro.cpp), ported from Perfect-Dark-Zero-Reinstated. |
 | `pdz_fov` | double | `58.0` | Vertical field of view before zoom, range `40`-`120`. Changed in game with `bind_fov_settings` (F6). |
-| `user_language` | int | `1` | Game language: `1` English, `3` German, `4` French. SDK cvar, applied by a hook in [`src/game_patches.cpp`](../src/game_patches.cpp) because the SDK's `XGetLanguage` ignores it. Languages missing from `loc/` fall back to English. Restart after changing it. |
-| `pdz_gpu_wait_mode` | int | `1` | How the game's GPU wait loop idles: `0` busy spin (original), `1` yield the core, `2` sleep 200 µs. Hook in `src/render/`. |
+| `user_language` | int | `1` | Game language: `1` English, `3` German, `4` French. SDK cvar, applied by a hook in [`src/patches/language.cpp`](../src/patches/language.cpp) because the SDK's `XGetLanguage` ignores it. Languages missing from `loc/` fall back to English. Restart after changing it. |
+| `pdz_gpu_wait_mode` | int | `1` | How the game's GPU wait loop idles: `0` busy spin (original), `1` yield the core, `2` sleep 200 µs, `3` 64 CPU pauses (stays on the core, sees the free space soonest). Hook in `src/render/`. |
 | `pdz_tp_enable` | bool | `false` | Start in third person; toggled in game with `bind_third_person` (V). Offset keys `pdz_tp_offset_x` / `_y` / `_z` (`-80.0` / `10.0` / `-320.0`) are described in [`src/mod/README.md`](../src/mod/README.md). |
 | `max_local_users` | int | `4` | Local split-screen players that can be signed in, 1 to 4. The shipped value is `4`; the SDK default is `1` (single player). SDK cvar, see [Split-screen](#split-screen). |
 | `keyboard_own_player` | bool | `false` (commented out) | Keyboard and mouse are player 1 on their own and gamepads start at player 2. Shipped commented out in `hardware.toml`; uncomment to use. See [Split-screen](#split-screen). |

@@ -221,7 +221,7 @@ Most can also be changed in game from the F4 overlay.
 
 | File | What it covers |
 |---|---|
-| `hardware.toml` | renderer (`gpu_plugin`: `native`, `xenos`; `graphics_backend`: `any`, `d3d12`, `vulkan`, `d3d11` experimental), image quality, window, patches (`pdz_fps60_unlock`, `pdz_aspect_ratio_16_9`, `pdz_skip_intro`), field of view (`pdz_fov`), `pdz_gpu_wait_mode`, third-person camera (`pdz_tp_*`), language (`user_language`), split-screen (`max_local_users`, `keyboard_own_player`) |
+| `hardware.toml` | renderer (`gpu_plugin`: `native`, `xenos`; `graphics_backend`: `any`, `d3d12`, `vulkan`, `d3d11` experimental), image quality, window, patches (`pdz_fps60_unlock`, `pdz_aspect_ratio_16_9`, `pdz_skip_intro`, `pdz_disable_motion_blur`, `pdz_disable_depth_of_field`, `pdz_disable_view_bob`, `pdz_static_crosshair`, `pdz_disable_waypoints`), field of view (`pdz_fov`), `pdz_gpu_wait_mode`, third-person camera (`pdz_tp_*`), language (`user_language`), split-screen (`max_local_users`, `keyboard_own_player`) |
 | `mapping.toml` | input backend, keyboard and mouse (`mnk_*`), native mouse look (`pdz_mouse_*`), key bindings including `bind_third_person` and `bind_fov_settings` |
 
 `pdz_fix_*`, `pdz_bots_31`, `pdz_mouse_menu_pointer`, `pdz_mouse_steer` and

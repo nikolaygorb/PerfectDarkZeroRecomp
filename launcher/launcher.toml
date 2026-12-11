@@ -49,6 +49,23 @@ outline = { color = "#0A1A4A", width = 0.8 }
 # Graphics
 #------------------------------------------------------------------------------
 
+# Game-side post effects.
+[[row]]
+page = "Graphics"
+key = "pdz_disable_motion_blur"
+kind = "toggle"
+label = "Disable motion blur"
+default = false
+help = "Disables the game's motion blur for gameplay and scripted cameras."
+
+[[row]]
+page = "Graphics"
+key = "pdz_disable_depth_of_field"
+kind = "toggle"
+label = "Disable depth of field"
+default = false
+help = "Disables out-of-focus blur. Separate from motion blur."
+
 # The common row, with PDZ's shipped value (settings/hardware.toml) as its default.
 [[row]]
 page = "Graphics"
@@ -66,6 +83,30 @@ help = "Extra sharpening on top of CAS's own."
 #------------------------------------------------------------------------------
 # Game
 #------------------------------------------------------------------------------
+
+[[row]]
+page = "Game"
+key = "pdz_disable_view_bob"
+kind = "toggle"
+label = "Disable camera bob"
+default = false
+help = "Disables camera bob while moving."
+
+[[row]]
+page = "Game"
+key = "pdz_static_crosshair"
+kind = "toggle"
+label = "Static crosshair"
+default = false
+help = "Keeps the crosshair size fixed instead of expanding with movement and firing."
+
+[[row]]
+page = "Game"
+key = "pdz_disable_waypoints"
+kind = "toggle"
+label = "Hide waypoints"
+default = false
+help = "Hides navigation waypoint markers."
 
 [[row]]
 page = "Game"
@@ -201,6 +242,6 @@ page = "Advanced"
 key = "pdz_gpu_wait_mode"
 kind = "choice"
 label = "GPU wait"
-choices = [[0, "Spin"], [1, "Yield"], [2, "Sleep"]]
+choices = [[0, "Spin"], [1, "Yield"], [2, "Sleep"], [3, "Pause"]]
 default = 1
-help = "How the game thread waits for the GPU. Spin is the original (a full CPU core), Yield gives the core away, Sleep naps 200 µs."
+help = "How the game thread waits for the GPU. Spin is the original (a full CPU core), Yield gives the core away, Sleep naps 200 µs, Pause spins gently and notices the GPU soonest."
