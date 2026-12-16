@@ -1,5 +1,6 @@
 #include "memory.h"
 
+#include <bit>
 #include <cstring>
 
 #include <rex/logging.h>
@@ -50,5 +51,18 @@ namespace game_patches
       return false;
     }
     return true;
+  }
+
+  bool WriteGuestFloat(uint32_t address, float value)
+  {
+    const uint32_t bits = std::bit_cast<uint32_t>(value);
+    const uint8_t bytes[] = {uint8_t(bits >> 24), uint8_t(bits >> 16), uint8_t(bits >> 8),
+                             uint8_t(bits)};
+    auto *rt = rex::Runtime::instance();
+    if (rt && std::memcmp(rt->memory()->TranslateVirtual(address), bytes, sizeof(bytes)) == 0)
+    {
+      return true;
+    }
+    return WriteGuestBytes(address, bytes, sizeof(bytes));
   }
 }

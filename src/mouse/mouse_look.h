@@ -88,6 +88,8 @@ namespace pdz::mouse
     void OnLostFocus(rex::ui::UISetupEvent &) override;
     void OnGotFocus(rex::ui::UISetupEvent &) override;
     void OnClosing(rex::ui::UIEvent &) override;
+    // An in-game quit destroys the window without closing it.
+    void OnDestroying(rex::ui::UIEvent &e) override { OnClosing(e); }
 
   private:
     MouseLook() = default;

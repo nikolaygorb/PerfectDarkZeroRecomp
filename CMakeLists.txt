@@ -28,23 +28,30 @@ set(REXGLUE_USE_VULKAN ON CACHE BOOL "Enable Vulkan graphics backend")
 
 include(generated/rexglue.cmake)
 
+set(PDZ_SETTINGS_MODEL_SOURCES
+    src/settings/catalog.cpp
+    src/settings/capabilities.cpp
+    src/settings/session.cpp
+    src/settings/reset.cpp
+    src/settings/persistence.cpp
+    src/settings/xui/pages.cpp
+    src/settings/xui/routes.cpp
+    # Reuse the data/file services; the Launcher executable and its UI are unchanged.
+    ${REXSDK_DIR}/src/launcher/launcher_manifest.cpp
+    ${REXSDK_DIR}/src/launcher/launcher_settings.cpp)
+
 set(PERFECTDARKZERORECOMP_SOURCES
     src/main.cpp
     src/patches/patches.cpp
     src/patches/memory.cpp
     src/patches/aspect_ratio.cpp
     src/patches/fov.cpp
-    src/patches/fps60.cpp
     src/patches/language.cpp
     src/patches/skip_intro.cpp
     src/patches/stick_hold.cpp
     src/patches/post_effects.cpp
     src/patches/motion_blur.cpp
     src/patches/depth_of_field.cpp
-    src/patches/options.cpp
-    src/patches/view_bob.cpp
-    src/patches/static_crosshair.cpp
-    src/patches/waypoints.cpp
     src/game_cvars.cpp
     src/local_profiles.cpp
     src/mouse/mouse_look.cpp
@@ -52,6 +59,26 @@ set(PERFECTDARKZERORECOMP_SOURCES
     src/mouse/steer_look.cpp
     src/mouse/locktopus_input.cpp
     src/mouse/menu_pointer.cpp
+    src/mouse/input_state_hook.cpp
+    ${PDZ_SETTINGS_MODEL_SOURCES}
+    src/settings/settings.cpp
+    src/settings/input/capture.cpp
+    src/settings/input/slider_pointer.cpp
+    src/settings/xui/properties.cpp
+    src/settings/xui/elements.cpp
+    src/settings/xui/layout.cpp
+    src/settings/xui/root_layout.cpp
+    src/settings/xui/entry_points.cpp
+    src/settings/xui/main_menu.cpp
+    src/settings/xui/info.cpp
+    src/settings/xui/slider.cpp
+    src/settings/xui/row_values.cpp
+    src/settings/xui/selector.cpp
+    src/settings/xui/selector_hooks.cpp
+    src/settings/xui/selector_pointer.cpp
+    src/settings/xui/pause.cpp
+    src/settings/xui/controller.cpp
+    src/settings/xui/hooks.cpp
     src/render/gpu_wait_hook.cpp
     src/render/graphics_backend.cpp
     src/render/native_memory_hook.cpp
@@ -59,6 +86,7 @@ set(PERFECTDARKZERORECOMP_SOURCES
     src/render/engine/scene_probe.cpp
     src/render/engine/render_hooks.cpp
     src/timing/physics_step_hook.cpp
+    src/timing/frame_rate.cpp
     src/timing/cutscene_frame_cap_hook.cpp
     src/timing/rate_fixes.cpp
     src/timing/near_effects.cpp
@@ -87,6 +115,10 @@ else()
 endif()
 
 rexglue_setup_target(perfectdarkzerorecomp GPU_PLUGINS xenos native)
+target_link_libraries(perfectdarkzerorecomp PRIVATE fmt::fmt)
+target_include_directories(perfectdarkzerorecomp PRIVATE
+    ${REXSDK_DIR}/src
+    ${REXSDK_DIR}/thirdparty/renderdoc)
 
 add_custom_target(pdz_stage_runtime
     COMMAND ${CMAKE_COMMAND} -E copy_if_different

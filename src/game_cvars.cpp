@@ -1,6 +1,7 @@
 #include "game_cvars.h"
 
 #include "game_constants.h"
+#include "timing/frame_rate.h"
 
 REXCVAR_DEFINE_STRING(graphics_backend, "any", "GPU",
                       "Graphics API backend: any, d3d12, vulkan, d3d11 (experimental)")
@@ -11,8 +12,14 @@ REXCVAR_DEFINE_DOUBLE(pdz_fov, GameConstants::PatchConstants::kFovOriginal, "Gam
     .range(GameConstants::PatchConstants::kFovMin, GameConstants::PatchConstants::kFovMax)
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
 
-REXCVAR_DEFINE_BOOL(pdz_fps60_unlock, false, "Gameplay",
-                    "Unlock 60 FPS");
+REXCVAR_DEFINE_BOOL(pdz_fps60_unlock, true, "Gameplay",
+                    "Legacy frame-rate setting, used only when pdz_target_fps is absent")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+
+REXCVAR_DEFINE_INT32(pdz_target_fps, pdz::timing::kDefaultFps, "Gameplay",
+                     "Gameplay frame-rate cap. Menus and scripted cameras cap at 60 FPS")
+    .range(pdz::timing::kConsoleFps, pdz::timing::kMaxFps)
+    .lifecycle(rex::cvar::Lifecycle::kHotReload);
 
 REXCVAR_DEFINE_BOOL(pdz_skip_intro, true, "Gameplay",
                     "Skip the startup intro movies and the title screen's attract demo");
@@ -24,9 +31,6 @@ REXCVAR_DEFINE_BOOL(pdz_disable_motion_blur, false, "GPU",
 REXCVAR_DEFINE_BOOL(pdz_disable_depth_of_field, false, "GPU",
                     "Disable the game's depth of field (out-of-focus blur)")
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
-
-REXCVAR_DEFINE_BOOL(pdz_aspect_ratio_16_9, false, "Gameplay",
-                    "Enable 16:9 aspect ratio");
 
 REXCVAR_DEFINE_INT32(pdz_gpu_wait_mode, 1, "Performance",
                      "Pause between polls while the game waits for free command-buffer space: "

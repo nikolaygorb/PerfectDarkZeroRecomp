@@ -19,7 +19,7 @@ resolution_scale = 2
 present_effect = "bilinear"
 present_fsr_sharpness_reduction = 0.2
 present_dither = true
-swap_post_effect = "smaa"
+swap_post_effect = "none"
 async_shader_compilation = true
 native_2x_msaa = false
 anisotropic_override = 5
@@ -34,6 +34,8 @@ native_scene_upscale = false
 native_fsr_sharpness = 0.5
 native_frame_generation = "off"
 native_resolve_memory_lazy = true
+native_specialize_texture_formats_geometry = true
+spirv_fast_zero_products = true
 
 readback_memexport = false
 readback_memexport_fast = false
@@ -55,6 +57,7 @@ render_target_path_d3d12 = "rtv"
 render_target_path_vulkan = "fbo"
 store_shaders = true
 present_letterbox = true
+display_aspect = "auto"
   
 d3d12_adapter = -1
 d3d12_allow_variable_refresh_rate_and_tearing = true
@@ -108,18 +111,12 @@ trace_gpu_prefix = "traces"
 
 # Ported xenia-canary game-patches for PDZ retail (4D5307D3).
 # https://github.com/xenia-canary/game-patches/blob/main/patches/4D5307D3%20-%20Perfect%20Dark%20Zero.patch.toml
-pdz_fps60_unlock = true
-pdz_aspect_ratio_16_9 = false
+pdz_target_fps = 60
 pdz_skip_intro = true
 
 # Game-side post effects. Independent of renderer; false preserves the original.
 pdz_disable_motion_blur = false
 pdz_disable_depth_of_field = false
-
-# Game profile overrides. false preserves the original profile/script behavior.
-pdz_disable_view_bob = false
-pdz_static_crosshair = false
-pdz_disable_waypoints = false
 
 # Vertical FoV before aiming/zoom. Original: 58; range: 40-120.
 pdz_fov = 58.0

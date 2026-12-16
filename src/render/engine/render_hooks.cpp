@@ -1,5 +1,6 @@
 #include "render_hooks.h"
 #include "scene_probe.h"
+#include "../../patches/patches.h"
 
 #include <rex/hook.h>
 
@@ -18,6 +19,7 @@ REX_HOOK_RAW(sub_82611C70) {
   if (streaming) scene::Composition(false);
   __imp__sub_82611C70(ctx, base);
   if (streaming) scene::Composition(true);
+  game_patches::AfterComposition(base);
 }
 
 // CreateVS(source): the returned object identifies the world view shader.
@@ -49,6 +51,7 @@ void pdz::engine::OnSwap(PPCContext& ctx, uint8_t* base) {
   const uint32_t device = ctx.r3.u32;
   const bool streaming = scene::Streaming();
   if (streaming) scene::BeforeSwap(device);
+  game_patches::BeforeSwap(base);
   __imp__sub_826CFC10(ctx, base);
   if (scene::Enabled()) scene::OnSwap();
 }

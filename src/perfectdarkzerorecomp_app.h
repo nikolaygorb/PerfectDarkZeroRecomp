@@ -23,6 +23,8 @@
 #include "mouse/mouse_look.h"
 #include "render/graphics_backend.h"
 #include "render/engine/engine.h"
+#include "settings/settings.h"
+#include "timing/frame_rate.h"
 #include "utils.h"
 
 #ifdef REXGLUE_ENABLE_PERF_COUNTERS
@@ -74,6 +76,8 @@ public:
   void OnPostSetup() override
   {
     utils::LoadSettingsFiles();
+    pdz::timing::InitializeFrameRate();
+    pc_settings::Initialize(window());
 
 #ifdef REXGLUE_ENABLE_PERF_COUNTERS
     // SDK exposes the perf_log_csv cvar but never wires it up; do it here so
@@ -92,6 +96,7 @@ public:
 
   void OnShutdown() override
   {
+    pc_settings::Shutdown();
     pdz::engine::Shutdown();
     fov_settings::Shutdown();
     local_profiles::Shutdown();
@@ -102,6 +107,7 @@ public:
 
   void OnPreTerminateTitle() override
   {
+    pc_settings::Shutdown();
     // ReXApp hard-exits after terminating the title; OnShutdown is not reached
     // on that path. Persist diagnostics before guest memory is torn down.
     pdz::engine::Shutdown();

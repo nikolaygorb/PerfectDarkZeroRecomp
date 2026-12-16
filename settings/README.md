@@ -25,21 +25,16 @@ under a `[Section]` header is silently ignored (found the hard way: values
 under `[Display]`/`[GPU]` headers never took effect until the headers were
 removed).
 
-## Game camera and HUD patches
-
-Launcher > Game exposes these independent overrides. All default to `false`
-(original profile behavior) and can also be changed live through F4.
-
-| Setting | When `true` |
-|---|---|
-| `pdz_disable_view_bob` | Disables camera bob while moving. |
-| `pdz_static_crosshair` | Keeps crosshair size fixed instead of expanding with movement and firing. Does not change weapon accuracy. |
-| `pdz_disable_waypoints` | Hides navigation waypoint markers. |
-
-The overrides leave saved profile values intact. Existing patches live under
-`src/patches/`, with a file for each patch and shared option/submission hooks.
-
 ## How the binary consumes them
+
+**PC Settings** in the game's Options menu and pause menu edits a draft of these
+files. Select a toggle or an enumerated option with A/Enter, then use left/right
+to change its value in place; A/B finishes editing the row. The selected row's
+arrows also accept mouse clicks. Numeric options use the game's audio-style
+slider, and bindings use the key capture screen. Apply saves the draft and applies
+live settings; Discard cancels edits since Apply, and Reset stages release defaults.
+Rows marked `[R]` take effect after restarting. The menu requires Native rendering
+and valid `hardware.toml` and `mapping.toml` files.
 
 PDZ's own post effects can be overridden in Launcher > Graphics or in
 `hardware.toml`: `pdz_disable_motion_blur = true` disables motion blur and
@@ -162,9 +157,9 @@ build actually ships with), not the SDK's compiled-in default.
 | `monitor` | int | `0` | Host monitor index for fullscreen. |
 | `resolution` | string | `"1920x1080"` | Guest ("TV") video mode reported to the game - affects the game's own UI scale/aspect logic, separate from the host window size above. |
 | `present_letterbox` | bool | `true` | Letterbox instead of stretch when window and guest aspect ratios differ. |
+| `display_aspect` | string | `"auto"` | Camera aspect ratio (SDK setting, launcher and **PC Settings > Display**): `auto` follows the window's or display's shape, so an ultrawide screen shows more at the sides; `original` keeps 16:9; or a ratio such as `21:9`, `43:18`, `32:9`. Limited to 16:9-32:9. Replaces `pdz_aspect_ratio_16_9`. HUD and menus stay 16:9 in the centre. Restart after changing it. |
 | `d3d12_debug` | bool | `false` | D3D12 debug layer. Leave off - noticeably slower. |
-| `pdz_fps60_unlock` | bool | `true` | Port of Xenia-canary's Perfect Dark Zero "60 FPS" patch. Applied through a C++ function override and can be toggled at runtime. |
-| `pdz_aspect_ratio_16_9` | bool | `false` | Port of Xenia-canary's "Aspect Ratio" patch. Applied while loading the game image; restart after changing it. |
+| `pdz_target_fps` | int | `60` | Gameplay frame-rate cap. Launcher and **PC Settings > Game** offer 30, 60, 100, 120, 144 and 240 FPS. Changes apply live in game. Menus, cutscenes and scripted cameras cap at 60 FPS or the selected rate, whichever is lower. The game sets `guest_vblank_rate` from this option. With no `pdz_target_fps` in an older config, `pdz_fps60_unlock = false` starts the game at 30 FPS. |
 | `pdz_skip_intro` | bool | `true` | Skips the startup intro movies and the title screen's attract demo. Hooks in [`src/patches/skip_intro.cpp`](../src/patches/skip_intro.cpp), ported from Perfect-Dark-Zero-Reinstated. |
 | `pdz_fov` | double | `58.0` | Vertical field of view before zoom, range `40`-`120`. Changed in game with `bind_fov_settings` (F6). |
 | `user_language` | int | `1` | Game language: `1` English, `3` German, `4` French. SDK cvar, applied by a hook in [`src/patches/language.cpp`](../src/patches/language.cpp) because the SDK's `XGetLanguage` ignores it. Languages missing from `loc/` fall back to English. Restart after changing it. |

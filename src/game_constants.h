@@ -13,27 +13,6 @@ namespace GameConstants
 
 namespace GameConstants::PatchConstants
 {
-  struct RegisterPatch
-  {
-    std::uintptr_t call_site;
-    std::uint32_t preserve_mask;
-    std::uint32_t set_bits;
-  };
-
-  struct Patch
-  {
-    std::uintptr_t address;
-    std::uint32_t value;
-  };
-
-  constexpr RegisterPatch Fps60()
-  {
-    return RegisterPatch{
-        0x826CFBB0,
-        0x0000FFFF,
-        0x00010000};
-  }
-
   // Base camera FoV, multiplied by the native zoom factor. The compiler merged
   // every 58.0f into this one constant, so it isn't only the camera's: the
   // render pass sub_825F0AD0 also reads it, as a size in pixels.
@@ -42,12 +21,8 @@ namespace GameConstants::PatchConstants
   constexpr float kFovMin = 40.0f;
   constexpr float kFovMax = 120.0f;
 
-  constexpr Patch AspectRatio()
-  {
-    return Patch{
-        0x820EC158,
-        0x4018E38E};
-  }
+  // Every 16.0f / 9.0f, merged: the video setup copies it into the device's aspect at start.
+  constexpr uint32_t kAspectRatioAddress = 0x820EC158;
 
   struct LanguagePatch
   {

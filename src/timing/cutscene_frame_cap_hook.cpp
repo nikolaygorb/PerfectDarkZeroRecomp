@@ -7,11 +7,8 @@
 //
 // Cutscenes, scripted cameras and the front end advance per frame and play too fast above
 // 60 FPS. sub_826CFC10 is the D3D swap (it calls VdSwap) on the render thread, reached every
-// frame even when the game stops polling input. Before it, frames are paced to 60 FPS unless
-// the local player's gameplay camera is in control; normal gameplay stays unrestricted.
-#include <chrono>
+// frame even when the game stops polling input. Feed the camera state into the frame limiter.
 #include <cstdint>
-#include <thread>
 
 #include <rex/hook.h>
 #include <rex/runtime.h>
@@ -19,8 +16,7 @@
 
 #include "../render/engine/render_hooks.h"
 #include "../render/engine/scene_probe.h"
-
-REX_EXTERN(__imp__sub_826CFC10);
+#include "frame_rate.h"
 
 namespace
 {
@@ -51,8 +47,6 @@ namespace
   constexpr uint32_t kCamSpyMode = 1560;
   constexpr uint32_t kCamSpyActive = 1571;
   constexpr uint32_t kCamSpySize = 1574;
-
-  constexpr std::chrono::nanoseconds kFrameInterval{16'666'667};
 
   // Every page is checked before following guest pointers (level transitions free them).
   bool Readable(uint32_t address, uint32_t size)
@@ -191,23 +185,9 @@ namespace
 
 REX_HOOK_RAW(sub_826CFC10)
 {
-  static thread_local std::chrono::steady_clock::time_point previous{};
-
   const bool gameplay = !base || GameplayCameraActive(base);
   // Player control <-> cutscene/scripted camera is a temporal history cut.
   pdz::engine::scene::NoteGameplayCamera(gameplay);
-  if (gameplay)
-  {
-    previous = {};
-  }
-  else
-  {
-    if (previous != std::chrono::steady_clock::time_point{})
-    {
-      std::this_thread::sleep_until(previous + kFrameInterval);
-    }
-    previous = std::chrono::steady_clock::now();
-  }
-
+  pdz::timing::PaceFrame(gameplay);
   pdz::engine::OnSwap(ctx, base);
 }

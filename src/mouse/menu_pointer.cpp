@@ -7,6 +7,8 @@
 // free (MouseLook::SetMenuPointer), left click = point and select, right = back, middle = Start, side
 // buttons = LB / RB, wheel = D-pad up / down (Shift: left / right, Ctrl: LB / RB).
 #include "menu_pointer.h"
+#include "confirmation_pointer.h"
+#include "../settings/settings.h"
 
 #include <algorithm>
 #include <atomic>
@@ -84,6 +86,7 @@ namespace
     std::mutex mutex;
     std::atomic<bool> focused{false};
     std::deque<std::pair<uint16_t, uint16_t>> menu_keys;
+    confirmation_pointer::Press confirmation_press;
     bool title_start_pending = true;
     bool shift = false, ctrl = false;
     float pointer_x = -1, pointer_y = -1;
@@ -122,6 +125,7 @@ namespace
     {
       std::lock_guard lock(mutex);
       menu_keys.clear();
+      confirmation_press.Clear();
       accepted_click = pointer_click;
       pointer_x = pointer_y = -1;
     }
@@ -331,6 +335,49 @@ namespace
     return id;
   }
 
+  // Prompts keep focus on the page underneath. Resolve the generation-checked
+  // handle, not just freed memory's lingering ID/visibility bits.
+  // The handle and element belong to the XUI render thread.
+  uint32_t confirmation_handle = 0, confirmation_element = 0;
+  // When the render thread last drew the prompt; read by the input hook.
+  std::atomic<int64_t> confirmation_seen_ms{0};
+  bool ConfirmationVisible(PPCContext &ctx, uint8_t *base)
+  {
+    if (!confirmation_handle) return false;
+    rex::CallFrame frame(ctx);
+    frame.ctx.r3.u64 = confirmation_handle;
+    frame.ctx.r4.u64 = Load32(base, kClassElement);
+    sub_82779A50(frame.ctx, base);
+    if (frame.ctx.r3.u32 == confirmation_element &&
+        Id(base, confirmation_element) == u"aid_darkxui_frontend_menu_notification_cancel" &&
+        Visible(base, confirmation_element)) return true;
+    confirmation_handle = confirmation_element = 0;
+    confirmation_seen_ms.store(0);
+    std::lock_guard lock(g_listener.mutex);
+    g_listener.confirmation_press.Clear();
+    return false;
+  }
+
+  void ObserveConfirmation(PPCContext &ctx, uint8_t *base, uint32_t handle)
+  {
+    rex::CallFrame frame(ctx);
+    frame.ctx.r3.u64 = handle;
+    frame.ctx.r4.u64 = Load32(base, kClassElement);
+    sub_82779A50(frame.ctx, base);
+    const auto element = frame.ctx.r3.u32;
+    if (Id(base, element) == u"aid_darkxui_frontend_menu_notification_cancel" && Visible(base, element))
+    {
+      if (confirmation_handle != handle)
+      {
+        std::lock_guard lock(g_listener.mutex);
+        g_listener.confirmation_press.Clear();
+      }
+      confirmation_handle = handle;
+      confirmation_element = element;
+      confirmation_seen_ms.store(NowMs());
+    }
+  }
+
   uint32_t PauseOwner(const uint8_t *base, uint32_t element)
   {
     for (unsigned i = 0; element && i < 64 && Readable(element, 44); ++i)
@@ -377,6 +424,33 @@ namespace
     const uint32_t element = call.r3.u32;
     if (!Visible(base, element))
     {
+      return;
+    }
+    if (ConfirmationVisible(call, base))
+    {
+      bool inside = false;
+      for (uint32_t p = element, depth = 0; p && depth < 64 && Readable(p, 44); ++depth)
+      {
+        if (p == confirmation_element) { inside = true; break; }
+        p = Load32(base, p + 40);
+      }
+      // Block background hover and click-through even though it retains focus.
+      if (!inside || !pointer.click) return;
+      const auto parent = Load32(base, element + 40);
+      const auto action = confirmation_pointer::Action(Id(base, element), Id(base, parent),
+          pointer.x * 1280.f - F(base, element + 208),
+          pointer.y * 720.f - F(base, element + 212),
+          F(base, element + 12), F(base, element + 16));
+      if (action)
+      {
+        std::lock_guard lock(g_listener.mutex);
+        if (pointer.click > g_listener.accepted_click && g_listener.Active())
+        {
+          g_listener.accepted_click = pointer.click;
+          // This scene polls pad state, not XUI keystrokes. Never send both.
+          g_listener.confirmation_press.Start(action, NowMs());
+        }
+      }
       return;
     }
     uint32_t focus_user = 255;
@@ -626,6 +700,14 @@ namespace
     {
       return;
     }
+    // A selected value skin may draw its arrows beyond the base row bounds.
+    if (pc_settings::OnSelectorPointer(ctx, base, handle, pointer.x * 1280.f,
+                                      pointer.y * 720.f, pointer.click != 0))
+    {
+      last_motion = pointer.motion;
+      PointerAccept(pointer.click, 0);
+      return;
+    }
     // Native hit test with the element's animated transform and bounds.
     const uint32_t message = scratch + 32, payload = scratch + 64;
     Store32(base, message, 20);
@@ -701,6 +783,8 @@ REX_HOOK_RAW(sub_827729F8)
   if (render)
   {
     UpdateMode();
+    ObserveConfirmation(ctx, base, render_handle);
+    pc_settings::OnRender(ctx, base, render_handle);
   }
   __imp__sub_827729F8(ctx, base);
   if (render)
@@ -736,4 +820,23 @@ REX_HOOK_RAW(sub_82AC4CF8)
     }
     ctx.r3.u64 = 0;
   }
+}
+
+namespace menu_pointer
+{
+// Called after the shared input hook has validated the result and output buffer.
+void ApplyConfirmationInput(uint8_t *base, uint32_t user, uint32_t out)
+{
+  if (user != 0) return;
+  // Input may be polled off the XUI thread: no guest XUI calls here.
+  constexpr int64_t kPromptStaleMs = 100;
+  std::lock_guard lock(g_listener.mutex);
+  if (!g_listener.Active() || NowMs() - confirmation_seen_ms.load() > kPromptStaleMs)
+  {
+    g_listener.confirmation_press.Clear();
+    return;
+  }
+  const auto buttons = g_listener.confirmation_press.Poll(NowMs());
+  Store16(base, out + 4, Load16(base, out + 4) | buttons);
+}
 }

@@ -40,14 +40,16 @@ Target retail release:
   while the HUD stays at full resolution. See [`settings/faq.md`](settings/faq.md).
 - A launcher (`perfectdarkzerorecomp_launcher.exe`) for the main settings, see
   [Launcher](#launcher).
+- In-game **PC Settings** in the Options menu and pause menu with the Native renderer.
 - Keyboard and mouse support, with native mouse look (`pdz_mouse_*` in
   `mapping.toml`), the mouse in menus, for the CamSpy, the guided rocket, the
   hovercraft, the jetpack and turrets, and the Locktopus on keyboard and mouse.
 - Local split-screen for 4 players out of the box (`max_local_users = 4`), up
   to 4 players with gamepads. Keyboard and mouse can be one of the players, see
   [Split-screen](#split-screen).
-- Optional patches: 60 FPS (on by default), 16:9 and skipping the intro
-  (`pdz_skip_intro`, on by default).
+- Gameplay frame-rate cap of 30, 60 (default), 100, 120, 144 or 240 FPS
+- Ultrawide support up to 32:9, with the HUD and menus centered at 16:9, see.
+- Optional intro skip (`pdz_skip_intro`, on by default).
 - Fixes for frame rates above 30 FPS and Rare's Title Update 3 fixes on the
   launch executable, see [Fixes](#fixes).
 - Third-person camera, up to 31 bots and language selection, see [Mods](#mods).
@@ -106,10 +108,10 @@ out\build\win-amd64-release\perfectdarkzerorecomp_launcher.exe
 ```
 
 Built with the game. Pick the main settings (display, renderer, upscaling,
-controls, FoV, 60 FPS, 16:9, intro, third person, mouse) and press **Play**. It
-edits `settings/hardware.toml` and `settings/mapping.toml` in place, so the game
-started without it has the same settings. If the game crashes, the launcher
-opens again with **Safe mode** (emulated renderer on Vulkan, scale 1, no
+controls, FoV, frame rate, aspect ratio, intro, third person, mouse) and press
+**Play**. It edits `settings/hardware.toml` and `settings/mapping.toml` in place,
+so the game started without it has the same settings. If the game crashes, the
+launcher opens again with **Safe mode** (emulated renderer on Vulkan, scale 1, no
 upscaler or anti-aliasing) and the logs. Its page for this game is
 [`launcher/launcher.toml`](launcher/launcher.toml); the format is in the SDK's
 `docs/launcher.md`.
@@ -217,11 +219,14 @@ can be changed while the game runs; list in
 ## Configuration
 
 All settings live in [`settings/`](settings/README.md) and are loaded at startup.
+With the Native renderer, open **PC Settings** from the game's Options menu or
+pause menu. Select **Apply** to save changes to `hardware.toml` and `mapping.toml`.
+Settings marked `[R]` take effect after a restart.
 Most can also be changed in game from the F4 overlay.
 
 | File | What it covers |
 |---|---|
-| `hardware.toml` | renderer (`gpu_plugin`: `native`, `xenos`; `graphics_backend`: `any`, `d3d12`, `vulkan`, `d3d11` experimental), image quality, window, patches (`pdz_fps60_unlock`, `pdz_aspect_ratio_16_9`, `pdz_skip_intro`, `pdz_disable_motion_blur`, `pdz_disable_depth_of_field`, `pdz_disable_view_bob`, `pdz_static_crosshair`, `pdz_disable_waypoints`), field of view (`pdz_fov`), `pdz_gpu_wait_mode`, third-person camera (`pdz_tp_*`), language (`user_language`), split-screen (`max_local_users`, `keyboard_own_player`) |
+| `hardware.toml` | renderer (`gpu_plugin`: `native`, `xenos`; `graphics_backend`: `any`, `d3d12`, `vulkan`, `d3d11` experimental), image quality, window, frame-rate cap (`pdz_target_fps`), aspect ratio (`display_aspect`), patches (`pdz_skip_intro`, `pdz_disable_motion_blur`, `pdz_disable_depth_of_field`), field of view (`pdz_fov`), `pdz_gpu_wait_mode`, third-person camera (`pdz_tp_*`), language (`user_language`), split-screen (`max_local_users`, `keyboard_own_player`) |
 | `mapping.toml` | input backend, keyboard and mouse (`mnk_*`), native mouse look (`pdz_mouse_*`), key bindings including `bind_third_person` and `bind_fov_settings` |
 
 `pdz_fix_*`, `pdz_bots_31`, `pdz_mouse_menu_pointer`, `pdz_mouse_steer` and
@@ -231,6 +236,14 @@ change one, or use the F4 overlay.
 Every graphics option of the SDK is described in
 [`settings/faq.md`](settings/faq.md); split-screen in
 [`settings/split-screen.md`](settings/split-screen.md).
+
+### Ultrawide
+
+Open **PC Settings > Display** or use the launcher to set the aspect ratio.
+The default (`display_aspect = "auto"` in `settings/hardware.toml`) follows the
+window or display, widening the 3D view up to 32:9. You can also choose a fixed
+ratio such as 21:9 or 32:9, or use `original` for 16:9. The HUD and menus stay
+centered at 16:9. Restart the game after changing the aspect ratio.
 
 ## Development notes
 
