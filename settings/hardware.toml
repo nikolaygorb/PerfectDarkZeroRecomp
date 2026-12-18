@@ -27,7 +27,7 @@ present_fsr_quality_mode = "auto"
 present_fsr_max_upsampling_passes = 1
 present_cas_additional_sharpness = 0.2
 
-native_resolution_scale = 2
+native_resolution_scale = 2.00
 native_defer_full_resolve_loads = true
 native_temporal_upscaler = "off"
 native_scene_upscale = false
