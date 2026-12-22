@@ -76,6 +76,24 @@ label = "Disable depth of field"
 default = false
 help = "Disables out-of-focus blur. Separate from motion blur."
 
+[[row]]
+page = "Graphics"
+key = "pdz_far_lighting"
+kind = "choice"
+label = "Far lighting"
+choices = [["auto", "Auto"], ["on", "On"], ["off", "Off"]]
+default = "auto"
+help = "Draws every light in view, all with full detail. The original stops at the nearest 200. Auto: on, except on integrated graphics."
+
+[[row]]
+page = "Graphics"
+key = "pdz_light_draw_distance"
+kind = "choice"
+label = "Light distance"
+choices = [["auto", "Auto"], ["1", "Original"], ["1.5", "1.5x"], ["2", "2x"], ["4", "4x"]]
+default = "auto"
+help = "How far away lights are drawn. Fog can hide the difference. Auto: 2x, or the original on integrated graphics."
+
 # The common row, with PDZ's shipped value (settings/hardware.toml) as its default.
 [[row]]
 page = "Graphics"

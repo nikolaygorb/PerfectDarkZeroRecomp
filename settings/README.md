@@ -185,10 +185,24 @@ set it to `false` to rule it out when chasing a bug.
 The source Xenia patch file also contains a "Bottomless Clip" patch. It is
 not ported yet, so there is no corresponding cvar in this project.
 
+## Far lighting
+
+In `hardware.toml` and **PC Settings > Graphics**; can be changed while the game
+runs. `auto` asks the graphics card in use, not the ones installed: on, but off
+on integrated graphics. [`src/render/far_lighting.cpp`](../src/render/far_lighting.cpp),
+ported from PerfectDarkZeroRestored.
+
+| Key | Default | Effect |
+|---|---|---|
+| `pdz_far_lighting` | `"auto"` | `"on"`: every light in view is drawn (the game stops at the nearest 200) with the full light shader (the game: the first 25). `"off"`: the original lighting. |
+| `pdz_far_lighting_beams` | `true`, not in the file | With far lighting: lamps with a beam are drawn even when the game hides the room they are in. |
+| `pdz_light_draw_distance` | `"auto"` | How far lights are drawn, times the original distance (the camera's far plane, the fog end where there is fog): `"1"`, `"1.5"`, `"2"`, `"4"`. `auto` is 2, or 1 on integrated graphics. Scenery past that plane isn't drawn, so the difference can be small. |
+| `pdz_far_lighting_log` | `false`, not in the file | Logs the first view's light counts every 5 s. |
+
 ## Fixes
 
-Project cvars, not listed in `hardware.toml`: all `true` by default, add a
-line to turn one off. All can be changed while the game runs. Ported from
+Project cvars, not listed in `hardware.toml`: `true` by default unless noted, add
+a line to change one. All can be changed while the game runs. Ported from
 [PerfectDarkZeroRestored](https://github.com/EddieVanHelgen/PerfectDarkZeroRestored)
 (MIT), its Title Update 3 addresses mapped to the launch executable; the
 mid-function hooks are in [`../patches.toml`](../patches.toml).
@@ -205,7 +219,7 @@ mid-function hooks are in [`../patches.toml`](../patches.toml).
 | `pdz_fix_ramp_step` | Above 30 FPS the player's wall check sees Rare's 30 FPS move at low edges (Subway's end-train ramp); walls are unchanged. `pdz_fix_ramp_step_edge` (`0.2`, `0`-`1`) is the share of the push that counts as a low edge. [`src/timing/ramp_step.cpp`](../src/timing/ramp_step.cpp). |
 | `pdz_fix_ai_semiauto_rhythm` | Enemies with semi-automatic guns fire at Rare's 30 FPS rhythm (they fired up to 2x / 4x faster at 60 / 120 FPS). [`src/fixes/ai_rate_fixes.cpp`](../src/fixes/ai_rate_fixes.cpp), as the one below. |
 | `pdz_fix_ai_taunt_rate` | Subway's pre-fight taunts start at Rare's 30 FPS rate. |
-| `pdz_fix_distant_lights` | Distant window lights no longer switch off when looked at head-on: kept by distance from the camera, not depth along the view. `pdz_distant_lights_reach` (`1.0`, `0.05`-`4`) multiplies the distance; `0.8` = lights reach further. [`src/fixes/distant_lights.cpp`](../src/fixes/distant_lights.cpp). |
+| `pdz_fix_distant_lights` | Off by default. Distant lights no longer switch on and off as the camera turns: kept by distance from the camera, not depth along the view. It only drops lights (those past the range that showed at the edge of the view); to draw further, use `pdz_light_draw_distance`. `pdz_distant_lights_reach` (`1.0`, `0.05`-`4`) multiplies the distance: above 1 lights go out nearer. [`src/fixes/distant_lights.cpp`](../src/fixes/distant_lights.cpp). |
 | `pdz_fix_tu_datacore_null`, `pdz_fix_tu_bot_task_null`, `pdz_fix_tu_base_slot_null` | Title Update 3 null checks: the Datacore script's tracked character, bot tasks without their mode object, empty slots of the multiplayer base table. [`src/fixes/tu_fixes.cpp`](../src/fixes/tu_fixes.cpp), as the rows below. |
 | `pdz_fix_tu_lv10_health` | Title Update 3: the Jungle script gives list entry 14 the 15000 health entry 13 gets. |
 | `pdz_fix_tu_flag_drop` | Title Update 3: a destroyed flag weapon drops the flag only when its holder is the carrier. |

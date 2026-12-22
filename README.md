@@ -193,7 +193,7 @@ key, change `bind_local_profiles` in `settings/mapping.toml`.
 
 ## Fixes
 
-All on by default, each with its own `pdz_fix_*` setting to turn it off (they
+On by default unless noted, each with its own `pdz_fix_*` setting to turn it off (they
 can be changed while the game runs; list in
 [`settings/README.md`](settings/README.md#fixes)).
 
@@ -213,8 +213,12 @@ can be changed while the game runs; list in
 - **Title Update 3:** Rare's later fixes on the launch executable (null checks
   in the Datacore and bot scripts, the Jungle health entry, flag drops,
   teleports, the Cover Move exploit).
-- **Distant lights:** window lights far away no longer switch off when looked at
-  head-on.
+- **Distant lights** (off by default): lights far away no longer switch on and off
+  as the camera turns.
+
+**Far lighting** draws every light in view instead of the nearest 200, all with
+full detail, and lets lights be drawn further away. It is on by default, except on
+integrated graphics (**PC Settings > Graphics**).
 
 ## Configuration
 

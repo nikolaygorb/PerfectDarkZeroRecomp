@@ -81,6 +81,8 @@ set(PERFECTDARKZERORECOMP_SOURCES
     src/settings/xui/hooks.cpp
     src/render/gpu_wait_hook.cpp
     src/render/graphics_backend.cpp
+    src/render/gpu_kind.cpp
+    src/render/far_lighting.cpp
     src/render/native_memory_hook.cpp
     src/render/engine/engine.cpp
     src/render/engine/scene_probe.cpp

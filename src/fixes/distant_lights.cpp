@@ -2,6 +2,8 @@
 //
 // Ported from PerfectDarkZeroRestored (MIT) src/mod/distant_lights.cpp (pdz_fix_distant_lights). Launch score
 // sub_825F6B30 (TU3 sub_826064D0): (z_view + radius) / f2 + 1, no clamp; same light layout as TU3.
+// It can only drop lights: the visibility mask has already cut at the same range (the far plane). Drawing further
+// is pdz_light_draw_distance (src/render/far_lighting.cpp), which scales f2 here too.
 #include <cmath>
 #include <cstdint>
 
@@ -10,13 +12,14 @@
 
 #include "../guest_memory.h"
 
-REXCVAR_DEFINE_BOOL(pdz_fix_distant_lights, true, "Gameplay",
-                    "Distant window lights no longer switch off when looked at head-on (Rare's bug): lights are "
-                    "kept by their distance from the camera instead of their depth along the view")
+REXCVAR_DEFINE_BOOL(pdz_fix_distant_lights, false, "Gameplay",
+                    "Distant lights no longer switch on and off as the camera turns (Rare's bug): they are kept by "
+                    "their distance from the camera, not their depth along the view. Rare's range stays, so lights "
+                    "past it that showed at the edge of the view are no longer drawn")
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
 REXCVAR_DEFINE_DOUBLE(pdz_distant_lights_reach, 1.0, "Gameplay",
                       "pdz_fix_distant_lights: the distance is multiplied by this before Rare's range test "
-                      "(1 = Rare's range; 0.8 = lights reach further)")
+                      "(above 1 = lights go out nearer; below 1 = nearer to Rare's rule, never past his range)")
     .range(0.05, 4.0)
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
 
