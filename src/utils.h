@@ -27,17 +27,10 @@ namespace utils
   // Get the settings directory path
   static std::filesystem::path SettingsDir() { return RepoRoot() / "settings"; }
 
-  // Load all settings files from the settings directory
-  static void LoadSettingsFiles()
+  // ReXApp owns hardware.toml via PathConfig::config_path.
+  static void LoadMappingFile()
   {
-    namespace fs = std::filesystem;
-    fs::path dir = SettingsDir();
-    for (const char *file : {"hardware.toml", "mapping.toml"})
-    {
-      if (fs::path p = dir / file; fs::exists(p))
-      {
-        rex::cvar::LoadConfig(p);
-      }
-    }
+    const auto path = SettingsDir() / "mapping.toml";
+    if (std::filesystem::exists(path)) rex::cvar::LoadConfig(path);
   }
 } // namespace utils

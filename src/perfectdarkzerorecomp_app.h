@@ -57,7 +57,7 @@ public:
 
   void OnCreateDialogs(rex::ui::ImGuiDrawer *drawer) override
   {
-    // Registered before OnPostSetup reloads the settings files, so the key
+    // Registered before OnPostSetup reloads the mapping file, so the key
     // can be rebound from mapping.toml.
     third_person::RegisterBinds();
     local_profiles::Init(drawer);
@@ -75,7 +75,10 @@ public:
 
   void OnPostSetup() override
   {
-    utils::LoadSettingsFiles();
+    // Only reapply input bindings. The SDK replays pending hardware values
+    // when the GPU plugin registers its flags. Another LoadConfig here would
+    // fire graphics callbacks again after pipeline warmup, even on equal values.
+    utils::LoadMappingFile();
     pdz::timing::InitializeFrameRate();
     pc_settings::Initialize(window());
 
@@ -128,7 +131,7 @@ public:
 
     // Input mapping lives in its own file, loaded manually below (the SDK
     // only auto-loads the single path above).
-    utils::LoadSettingsFiles();
+    utils::LoadMappingFile();
 
     // Each local profile keeps its saves in its own folder. The cache root
     // was derived before this point, so the shader cache stays shared.

@@ -65,7 +65,11 @@ namespace pc_settings
     {
       if (!e.Changed() || e.Restart()) continue;
       const auto previous = rex::cvar::GetFlagByName(e.row.key);
-      if (!rex::cvar::SetFlagByName(e.row.key, Unquote(e.current)))
+      // A file edit (e.g. making a default explicit) can leave the live
+      // value unchanged. Avoid invoking its change callbacks in that case.
+      const auto next = Unquote(e.current);
+      if (previous == next) continue;
+      if (!rex::cvar::SetFlagByName(e.row.key, next))
       {
         message_ = "Couldn't apply " + e.row.label + ". Changes were rolled back.";
         for (auto it = applied.rbegin(); it != applied.rend(); ++it)
