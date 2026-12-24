@@ -3,6 +3,7 @@
 #include <rex/logging.h>
 #include <rex/ui/window.h>
 #include "input/capture.h"
+#include "graphics_compare.h"
 #include "input/slider_pointer.h"
 #include "xui/controller.h"
 
@@ -32,6 +33,7 @@ namespace pc_settings
     auto &controller = xui::Get();
     std::lock_guard lock(controller.mutex);
     controller.closed = true;
+    comparison::Shutdown();
     // Title termination owns the remaining guest allocations. The UI may
     // still hold value pointers until its threads have stopped.
     for (auto &[scene, view] : controller.views)
@@ -58,6 +60,7 @@ namespace pc_settings
     if (found != controller.views.end() && handle == controller.current_scene)
     {
       auto &view = found->second;
+      comparison::Consume(controller.session, handle);
       // The stock scene's entrance timeline may show its original controls.
       for (auto element : view.stock) api.Boolean(element, "Show", false);
       controller.UpdateSliderPointer(api, view);

@@ -9,6 +9,7 @@
 #include "menu_pointer.h"
 #include "confirmation_pointer.h"
 #include "../settings/settings.h"
+#include "../settings/graphics_compare.h"
 
 #include <algorithm>
 #include <atomic>
@@ -782,6 +783,12 @@ REX_HOOK_RAW(sub_827729F8)
   const bool render = Readable(ctx.r4.u32, 20) && Load32(base, ctx.r4.u32 + 4) == 0;
   if (render)
   {
+    // Keep the paused world rendering, without d-PAL in either capture.
+    if (pc_settings::comparison::Active())
+    {
+      ctx.r3.u64 = 0;
+      return;
+    }
     UpdateMode();
     ObserveConfirmation(ctx, base, render_handle);
     pc_settings::OnRender(ctx, base, render_handle);

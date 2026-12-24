@@ -24,6 +24,7 @@
 #include "render/graphics_backend.h"
 #include "render/engine/engine.h"
 #include "settings/settings.h"
+#include "settings/graphics_compare.h"
 #include "timing/frame_rate.h"
 #include "utils.h"
 
@@ -62,8 +63,9 @@ public:
     third_person::RegisterBinds();
     local_profiles::Init(drawer);
     fov_settings::Init(drawer);
+    pc_settings::comparison::Init(drawer, immediate_drawer(), [this] { return HasInteractiveOverlay(); });
     pdz::mouse::MouseLook::Get().Attach(window(), drawer, [this]
-                                        { return HasInteractiveOverlay(); });
+                                        { return HasInteractiveOverlay() || pc_settings::comparison::Active(); });
     menu_pointer::Attach(window());
     locktopus_input::Attach(window());
   }

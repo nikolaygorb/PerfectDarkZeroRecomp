@@ -79,7 +79,7 @@ namespace pc_settings::xui
     {
       const auto owner = views.find(info.owner);
       if (owner == views.end()) return;
-      const auto content = Describe(owner->second.page, session);
+      const auto content = Describe(owner->second.page, session, owner->second.source.pause);
       if (info.slot >= content.items.size()) return;
       const auto &item = content.items[info.slot];
       title = item.label;

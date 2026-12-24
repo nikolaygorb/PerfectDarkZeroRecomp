@@ -26,7 +26,7 @@ namespace pc_settings
           "native_scene_upscale", "native_fsr_sharpness", "native_frame_generation",
           "present_effect", "present_fsr_sharpness_reduction", "present_cas_additional_sharpness",
           "swap_post_effect", "anisotropic_override", "pdz_disable_motion_blur",
-          "pdz_disable_depth_of_field"};
+          "pdz_disable_depth_of_field", "pdz_far_lighting", "pdz_light_draw_distance"};
       return std::ranges::any_of(keys, [&](const char *key) { return row.key == key; });
     }
 

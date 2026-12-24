@@ -27,7 +27,7 @@ namespace pc_settings::xui
     return Unquote(entry.current);
   }
 
-  PageContent Describe(const Page &page, const Session &session)
+  PageContent Describe(const Page &page, const Session &session, bool paused)
   {
     PageContent content;
     content.title = "PC SETTINGS";
@@ -73,6 +73,9 @@ namespace pc_settings::xui
       }
       if (page.section == "Controls")
         add("Key bindings", "page_Bindings", "Keyboard, mouse and PC action bindings.");
+      if (paused && page.section == "Graphics")
+        add("Compare graphics", "action_compare",
+            "Drag the divider to compare a live setting with a proposed value. Select Apply in PC Settings to save.");
       if (page.offset) add("Previous page", "action_previous", "Previous settings.");
       if (end < entries.size()) add("Next page", "action_next", "More settings.");
     }

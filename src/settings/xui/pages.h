@@ -36,7 +36,7 @@ namespace pc_settings::xui
     std::vector<Item> items;
   };
   std::string Route(const std::string &name);
-  PageContent Describe(const Page &page, const Session &session);
+  PageContent Describe(const Page &page, const Session &session, bool paused = false);
   bool ParsePage(const std::string &route, Page &page);
   std::string ValueLabel(const Entry &entry);
   std::string Upper(std::string text);

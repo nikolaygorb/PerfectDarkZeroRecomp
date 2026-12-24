@@ -5,6 +5,7 @@
 #include "root_layout.h"
 #include "selector.h"
 #include "../input/capture.h"
+#include "../graphics_compare.h"
 
 REX_EXTERN(__imp__sub_827814D8); // navigate back to the existing scene
 
@@ -18,7 +19,7 @@ namespace pc_settings::xui
 
   void Controller::Refresh(Api &api, View &view)
   {
-    const auto content = Describe(view.page, session);
+    const auto content = Describe(view.page, session, view.source.pause);
     if (view.drawn_title != content.title)
     {
       api.String(view.header, "Text", Upper(content.title));
@@ -119,6 +120,13 @@ namespace pc_settings::xui
       return;
     }
     auto &view = found->second;
+    if (action == "compare")
+    {
+      if (scene == current_scene && view.source.pause &&
+          view.page.kind == PageKind::kSection && view.page.section == "Graphics")
+        comparison::Open(session, scene, view.last_selection);
+      return;
+    }
     current_scene = scene;
     if (action == "apply" || action == "apply_exit")
     {
