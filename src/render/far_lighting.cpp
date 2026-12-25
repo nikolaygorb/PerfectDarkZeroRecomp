@@ -21,6 +21,7 @@
 #include <rex/logging.h>
 
 #include "../guest_memory.h"
+#include "far_lighting.h"
 #include "gpu_kind.h"
 
 REXCVAR_DEFINE_STRING(pdz_far_lighting, "auto", "Graphics",
@@ -72,18 +73,13 @@ namespace
   void ResolveSettings()
   {
     const std::string lighting = REXCVAR_GET(pdz_far_lighting), distance = REXCVAR_GET(pdz_light_draw_distance);
-    const auto kind = lighting == "auto" || distance == "auto" ? gpu_kind::Current() : gpu_kind::Kind::kUnknown;
-    const bool automatic = kind == gpu_kind::Kind::kDiscrete;
-    const bool far_on = lighting == "on" || (lighting == "auto" && automatic);
-    const float scale = distance == "1.5"                              ? 1.5f
-                        : distance == "2" || (distance == "auto" && automatic) ? 2.0f
-                        : distance == "4"                              ? 4.0f
-                                                                       : 1.0f;
+    const auto [far_on, scale] = far_lighting::Resolve(lighting, distance);
     static bool logged = false;
     if (!logged || far_on != g_far.load(std::memory_order_relaxed) ||
         scale != g_distance.load(std::memory_order_relaxed))
     {
       logged = true;
+      const auto kind = gpu_kind::Current();
       const char *card = kind == gpu_kind::Kind::kDiscrete     ? ", discrete GPU"
                          : kind == gpu_kind::Kind::kIntegrated ? ", integrated GPU"
                                                                : "";
@@ -160,6 +156,17 @@ namespace
     g_full.fetch_add(taken, std::memory_order_relaxed);
   }
 } // namespace
+
+far_lighting::State far_lighting::Resolve(std::string_view lighting, std::string_view distance)
+{
+  const bool automatic =
+      (lighting == "auto" || distance == "auto") && gpu_kind::Current() == gpu_kind::Kind::kDiscrete;
+  const float scale = distance == "1.5"                                      ? 1.5f
+                      : distance == "2" || (distance == "auto" && automatic) ? 2.0f
+                      : distance == "4"                                      ? 4.0f
+                                                                             : 1.0f;
+  return {lighting == "on" || (lighting == "auto" && automatic), scale};
+}
 
 REX_HOOK_RAW(sub_82619590)
 {

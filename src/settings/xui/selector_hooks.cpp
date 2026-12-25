@@ -59,7 +59,7 @@ REX_HOOK_RAW(sub_823F3020)
     auto &view = row->view;
     if (view.values)
     {
-      const auto content = pc_settings::xui::Describe(view.page, controller.session);
+      const auto content = pc_settings::xui::Describe(view.page, controller.session, view.source.pause);
       view.values->Reply(base, row->slot,
           row->slot < content.items.size() ? content.items[row->slot].value : "", data, message);
     }
