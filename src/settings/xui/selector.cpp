@@ -64,6 +64,7 @@ namespace pc_settings::xui
     if (choices.size() < 2) return false;
     const size_t previous = controller.session.ValueIndex(entry);
     controller.session.Select(entry, (previous + (next ? 1 : choices.size() - 1)) % choices.size());
+    view.last_selection = entry;
     controller.session.Message("Selection changed. Select Apply to save.");
     return true;
   }

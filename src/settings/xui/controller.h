@@ -28,6 +28,7 @@ namespace pc_settings::xui
     std::unique_ptr<RowValues> values;
     std::vector<Item> items;
     Page page;
+    std::optional<size_t> last_selection;
     Source source;
     std::array<uint32_t, 3> back{};
     std::string drawn_title;

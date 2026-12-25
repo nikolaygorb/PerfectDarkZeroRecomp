@@ -241,6 +241,21 @@ Every graphics option of the SDK is described in
 [`settings/faq.md`](settings/faq.md); split-screen in
 [`settings/split-screen.md`](settings/split-screen.md).
 
+### Compare graphics
+
+With the Native renderer, pause a mission and open **PC Settings > Graphics >
+Compare graphics**. Change a supported setting first to preview its pending
+value against the live one. You can compare texture filtering, far lighting,
+light distance and available temporal upscalers. Apply a temporal upscaler
+first to compare Native AA with Upscale at a render scale above 1×. The first
+start of XeSS on a GPU prepares its shaders, so that preview takes longer.
+
+Drag the divider or use Left/Right. Up/Down changes the setting. Q/E or LB/RB
+cycles the proposed value. Use **R / X** for Before, **Enter / A** for After,
+or **Esc / B / right-click** to return without editing the draft. Select
+**Apply** in PC Settings to save. The two pictures are captured a few frames
+apart and kept in memory, so animated effects may differ.
+
 ### Ultrawide
 
 Open **PC Settings > Display** or use the launcher to set the aspect ratio.

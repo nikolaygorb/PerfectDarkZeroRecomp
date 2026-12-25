@@ -76,7 +76,7 @@ REX_HOOK_RAW(sub_8278CF50)
         const auto found = std::ranges::find(view.value_controls, handle);
         if (found == view.value_controls.end()) continue;
         const size_t slot = size_t(found - view.value_controls.begin());
-        const auto content = pc_settings::xui::Describe(view.page, controller.session);
+        const auto content = pc_settings::xui::Describe(view.page, controller.session, view.source.pause);
         view.values->Reply(base, slot, slot < content.items.size() ? content.items[slot].value : "",
                            data, message);
         ctx.r3.u64 = 0;

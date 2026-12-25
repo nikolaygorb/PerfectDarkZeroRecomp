@@ -1,6 +1,7 @@
 #include "render_hooks.h"
 #include "scene_probe.h"
 #include "../../patches/patches.h"
+#include "../../settings/graphics_compare.h"
 
 #include <rex/hook.h>
 
@@ -53,5 +54,6 @@ void pdz::engine::OnSwap(PPCContext& ctx, uint8_t* base) {
   if (streaming) scene::BeforeSwap(device);
   game_patches::BeforeSwap(base);
   __imp__sub_826CFC10(ctx, base);
+  pc_settings::comparison::OnSwap();
   if (scene::Enabled()) scene::OnSwap();
 }

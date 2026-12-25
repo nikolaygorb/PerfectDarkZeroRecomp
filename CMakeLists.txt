@@ -62,6 +62,7 @@ set(PERFECTDARKZERORECOMP_SOURCES
     src/mouse/input_state_hook.cpp
     ${PDZ_SETTINGS_MODEL_SOURCES}
     src/settings/settings.cpp
+    src/settings/graphics_compare.cpp
     src/settings/input/capture.cpp
     src/settings/input/slider_pointer.cpp
     src/settings/xui/properties.cpp
