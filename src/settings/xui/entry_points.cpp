@@ -56,7 +56,8 @@ namespace pc_settings::xui
                                   path.find("setting") != std::string::npos;
     if (!pause && !possible_options) return;
     auto rows = Navigation(api, scene);
-    uint32_t pause_parent = 0;
+    uint32_t pause_parent = 0, arena_above = 0, arena_exit = 0;
+    float arena_pitch = 0.f;
     size_t insert = rows.size();
     if (pause)
     {
@@ -65,6 +66,9 @@ namespace pc_settings::xui
       rows = entries->rows;
       pause_parent = entries->parent;
       insert = entries->insert;
+      arena_above = entries->above;
+      arena_exit = entries->exit;
+      arena_pitch = entries->pitch;
     }
     bool audio = false, video = false;
     for (auto handle : rows)
@@ -99,28 +103,46 @@ namespace pc_settings::xui
     std::array<float, 3> at{};
     api.ReadPosition(anchor, at);
     EntryPoint entry{pause ? parent : scene, button, pause ? 0u : 255u, {}};
-    float top = 170.f, spacing = std::min(62.f, 335.f / float(rows.size()));
-    if (pause)
+    uint32_t above = 0, below = 0;
+    if (arena_exit)
     {
-      std::array<float, 3> first{}, second{};
-      api.ReadPosition(rows.front(), first);
-      api.ReadPosition(rows[1], second);
-      top = first[1];
-      spacing = std::min(second[1] - first[1], (575.f - top) / float(rows.size()));
+      // The game hides rows by walking NavDown and moving every later row up.
+      // Join that chain just before Exit and leave the positions to the game:
+      // a wrong link makes the walk loop, and fixed positions undo its moves.
+      above = arena_above;
+      below = arena_exit;
+      std::array<float, 3> exit{};
+      api.ReadPosition(arena_exit, exit);
+      at[1] = exit[1];
+      api.Position(button, at);
+      exit[1] += arena_pitch;
+      api.Position(arena_exit, exit);
     }
-    for (size_t i = 0; i < rows.size(); ++i)
+    else
     {
-      std::array<float, 3> position{};
-      api.ReadPosition(rows[i], position);
-      position[1] = top + float(i + (i >= insert ? 1 : 0)) * spacing;
-      api.Position(rows[i], position);
-      entry.positions.emplace_back(rows[i], position);
+      float top = 170.f, spacing = std::min(62.f, 335.f / float(rows.size()));
+      if (pause)
+      {
+        std::array<float, 3> first{}, second{};
+        api.ReadPosition(rows.front(), first);
+        api.ReadPosition(rows[1], second);
+        top = first[1];
+        spacing = std::min(second[1] - first[1], (575.f - top) / float(rows.size()));
+      }
+      for (size_t i = 0; i < rows.size(); ++i)
+      {
+        std::array<float, 3> position{};
+        api.ReadPosition(rows[i], position);
+        position[1] = top + float(i + (i >= insert ? 1 : 0)) * spacing;
+        api.Position(rows[i], position);
+        entry.positions.emplace_back(rows[i], position);
+      }
+      at[1] = top + float(insert) * spacing;
+      api.Position(button, at);
+      entry.positions.emplace_back(button, at);
+      above = rows[(insert + rows.size() - 1) % rows.size()];
+      below = rows[insert % rows.size()];
     }
-    at[1] = top + float(insert) * spacing;
-    api.Position(button, at);
-    entry.positions.emplace_back(button, at);
-    const auto above = rows[(insert + rows.size() - 1) % rows.size()];
-    const auto below = rows[insert % rows.size()];
     entry.above = above;
     entry.below = below;
     api.String(button, "NavUp", api.String(above, "Id"));

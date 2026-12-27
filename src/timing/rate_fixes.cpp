@@ -5,8 +5,10 @@
 // Door threshold is scaled from Rare's 30 fps, not 60.
 // Motor sound thresholds: Restored src/mod/camera_motor_Fri27Nov.cpp; only the 30 fps scaling,
 // without its sound-range changes or hold timer.
+// Eye blinks: Restored src/mod/rate_fixes.cpp (pdz_fix_blink_rate).
 #include <algorithm>
 #include <atomic>
+#include <bit>
 #include <cmath>
 #include <cstdint>
 
@@ -32,9 +34,14 @@ REXCVAR_DEFINE_BOOL(pdz_fix_camera_motor_rate, true, "Gameplay",
                     "Security camera and sentry motor sounds use Rare's 30 fps turning threshold above 30 fps")
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
 
+REXCVAR_DEFINE_BOOL(pdz_fix_blink_rate, true, "Gameplay",
+                    "Characters blink at Rare's 30 fps rate above 30 fps")
+    .lifecycle(rex::cvar::Lifecycle::kHotReload);
+
 REX_EXTERN(__imp__sub_826F5720); // identity quaternion test (TU3 sub_82705460)
 REX_EXTERN(__imp__sub_825C1108); // DP_Turret update (TU3 sub_825D0B28)
 REX_EXTERN(__imp__sub_826F2B28); // rand01 (TU3 sub_82702860)
+REX_EXTERN(__imp__sub_8268F3B0); // a character's blink, one step (TU3 sub_8269F140)
 
 namespace
 {
@@ -113,6 +120,18 @@ namespace
       ctx.f1.f64 = double(float(ctx.f1.f64 * (double(roll.chance) / p_now)));
       LogOnce(roll.logged, roll.name, steps);
     }
+  }
+
+  // ---- blinks: sub_8268F3B0 starts one on a 1% roll and closes it over 5 calls ----
+  constexpr uint32_t kFrameTimeSum = kFrameClock + 128; // double, s
+  std::atomic<bool> g_blink_logged{false};
+
+  // Whether a 30 fps mark falls within this frame. The same answer for every call in it (the player's come twice).
+  bool RareFrame(uint8_t *base)
+  {
+    const uint64_t bits = (uint64_t(Load32(base, kFrameTimeSum)) << 32) | Load32(base, kFrameTimeSum + 4);
+    const double now = std::bit_cast<double>(bits), before = now - LoadF(base, kFrameDt);
+    return std::floor(now * kRareHz) != std::floor(before * kRareHz);
   }
 } // namespace
 
@@ -232,4 +251,18 @@ REX_HOOK_RAW(sub_826F2B28)
       RateRoll(g_flicker, ctx, base);
     }
   }
+}
+
+REX_HOOK_RAW(sub_8268F3B0)
+{
+  const double steps = REXCVAR_GET(pdz_fix_blink_rate) ? Steps30(base) : 0.0;
+  if (steps > 0.0)
+  {
+    LogOnce(g_blink_logged, "blink", steps);
+    if (!RareFrame(base))
+    {
+      return;
+    }
+  }
+  __imp__sub_8268F3B0(ctx, base);
 }

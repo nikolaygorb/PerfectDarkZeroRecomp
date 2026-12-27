@@ -5,11 +5,14 @@
 #include <functional>
 #include <optional>
 
+struct ImFontAtlas;
 namespace rex::ui { class ImGuiDrawer; class ImmediateDrawer; }
 namespace pc_settings { class Session; }
 
 namespace pc_settings::comparison
 {
+  // Before Init, while the overlay builds its fonts.
+  void AddFonts(ImFontAtlas *atlas);
   void Init(rex::ui::ImGuiDrawer *drawer, rex::ui::ImmediateDrawer *immediate,
             std::function<bool()> other_overlay);
   void Shutdown();

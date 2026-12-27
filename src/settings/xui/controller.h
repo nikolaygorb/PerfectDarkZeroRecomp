@@ -52,6 +52,9 @@ namespace pc_settings::xui
     uint32_t parent = 0;
     std::vector<uint32_t> rows;
     size_t insert = 0;
+    // Combat Arena only: the neighbours of the new row, and the row spacing.
+    uint32_t above = 0, exit = 0;
+    float pitch = 0.f;
   };
 
   class Controller

@@ -9,7 +9,7 @@ A static recompilation of [**Perfect Dark Zero**](https://en.wikipedia.org/wiki/
 [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk). The game's PowerPC code
 is translated into C++ and compiled. There is no emulator.
 
-Target retail release:
+Target retail release (English, French, German):
 
 | Field | Value |
 |---|---|
@@ -17,6 +17,11 @@ Target retail release:
 | XEX CRC | 375EC9BB |
 | Module Hash | `AA1EA03FEC9A549C` |
 | Media ID | `750FF1D9` |
+
+Also supported: the PAL disc with Media ID `6A78E206` in Jabberwocky's Russian
+translation (it replaces the English text; Italian and Spanish stay). Its code is
+the same apart from the translation's subtitle patch, which `pdz_subtitles` replaces.
+The untranslated `6A78E206` disc should work too.
 
 > This project is not affiliated with Microsoft or Rare. It contains no game
 > files: you need your own legally owned copy of the game.
@@ -198,8 +203,9 @@ can be changed while the game runs; list in
 [`settings/README.md`](settings/README.md#fixes)).
 
 - **Above 30 FPS:** doors and other animated props open fully, Bridge's ship
-  turret, gun idle fidgets, screen flicker, enemy semi-auto fire and Subway's
-  taunts keep Rare's 30 FPS rate, and Subway's end-train ramp can be climbed.
+  turret, gun idle fidgets, blinks, screen flicker, enemy semi-auto fire and
+  Subway's taunts keep Rare's 30 FPS rate, Joanna no longer creeps on after the
+  stick is let go, and Subway's end-train ramp can be climbed.
 - **Sound and visuals:** security camera and sentry motor sounds keep their original
   turning threshold above 30 FPS, nearby particles update every frame, and scripted
   player poses and their animated camera use linear sampling above 30 FPS. Scripted
@@ -209,7 +215,12 @@ can be changed while the game runs; list in
   grace, use all their peeks and dodges, check for room behind before dodging
   backwards, aim grenades at high or low targets and slow down at sharp corners;
   Nightclub's guards are no longer silent when they first spot you; zoomed shots
-  bent by auto-aim no longer overshoot.
+  bent by auto-aim no longer overshoot, and a shot never spreads wider than its
+  stance allows; water no longer covers the lamp glows in front of it, and its
+  reflections keep buildings that are off the screen; lines and sounds asked for
+  under a wrong name play; Laboratory's power cut apology stops after three times.
+- **Guards** no longer twitch their heads when they lose sight of you for a moment.
+- **Subtitles:** the in-game and cutscene subtitles Rare left unused on the disc, switched in Options > Game Setup.
 - **Title Update 3:** Rare's later fixes on the launch executable (null checks
   in the Datacore and bot scripts, the Jungle health entry, flag drops,
   teleports, the Cover Move exploit).

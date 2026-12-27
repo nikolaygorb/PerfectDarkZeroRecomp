@@ -321,6 +321,30 @@ bool PlayerVolume(std::array<float, 6>& box) {
   }
   return true;
 }
+// Appends to the device's command segment, only inside already reserved space.
+// Never relocate the segment, call a reserve helper, overwrite pending UP
+// data, or run a draw twice.
+bool Append(uint8_t* device, std::span<const uint32_t> words, ScenePoint point) {
+  const uint32_t cursor = Be32(device), safe_end = Be32(device + 8), bytes = uint32_t(words.size()) * 4;
+  if ((cursor & 3) || uint64_t(cursor) + bytes > safe_end || uint64_t(cursor) + bytes + 4 > 0x100000000ull) {
+    ++ring_skips; ++skips_by_point[uint32_t(point) & 7]; return false;
+  }
+  auto* output = Access(cursor + 4, bytes, true);
+  if (!output) { ++invalid; return false; }
+  for (size_t i = 0; i < words.size(); ++i) PutBe32(output + i * 4, words[i]);
+  PutBe32(device, cursor + bytes);
+  return true;
+}
+// The depth surface the game has set, before its next draw writes it: the
+// scene end may come first (fixes/water_glows.cpp sets it back after the last
+// draw), and the SDK takes the scene's depth from the register.
+void WriteDepthSurface(uint32_t device_address) {
+  constexpr uint32_t kDepthInfoRegister = 0x2002;  // As a type 0 packet of one register.
+  auto* device = Access(device_address, kDeviceBytes, true);
+  if (!device) return;
+  const std::array<uint32_t, 2> words{kDepthInfoRegister, Be32(device + kDepthInfo)};
+  Append(device, words, ScenePoint::kSceneEnd);
+}
 bool Queue(uint32_t device_address, ScenePoint point, uint64_t source_hash,
            const std::array<float, 6>* locked_box = nullptr) {
   using namespace rex::graphics::title;
@@ -398,19 +422,10 @@ bool Queue(uint32_t device_address, ScenePoint point, uint64_t source_hash,
     marker.reset_reason = ResetFor(eye);
     if (marker.reset_reason) marker.flags |= kSceneReset;
   }
-  const uint32_t cursor = Be32(device), safe_end = Be32(device + 8);
-  constexpr uint32_t bytes = (uint32_t(kSceneWords) + 1) * 4;
-  // Append only inside already reserved space. Never relocate the segment,
-  // call a reserve helper, overwrite pending UP data, or run a draw twice.
-  if ((cursor & 3) || uint64_t(cursor) + bytes > safe_end || uint64_t(cursor) + bytes + 4 > 0x100000000ull) {
-    ++ring_skips; ++skips_by_point[uint32_t(point) & 7]; return false;
-  }
-  auto* output = Access(cursor + 4, bytes, true);
-  if (!output) { ++invalid; return false; }
-  const auto words = EncodeScene(marker);
-  PutBe32(output, SceneHeader());
-  for (size_t i = 0; i < words.size(); ++i) PutBe32(output + 4 + i * 4, words[i]);
-  PutBe32(device, cursor + bytes);
+  const auto encoded = EncodeScene(marker);
+  std::array<uint32_t, kSceneWords + 1> words{SceneHeader()};
+  std::ranges::copy(encoded, words.begin() + 1);
+  if (!Append(device, words, point)) return false;
   ++queued;
   if (point == ScenePoint::kView) {
     last_view = marker.camera.view;
@@ -602,6 +617,7 @@ void BeforeResolve(uint32_t device, uint32_t caller, uint32_t flags) {
   }
   const uint32_t scene_end = SceneEndCaller();
   if (!scene_end || caller != scene_end || flags != 0 || !Producing() || scene_end_frame == frame) return;
+  WriteDepthSurface(device);
   if (Queue(device, ScenePoint::kSceneEnd, 0)) { scene_end_frame = frame; ++scene_end_at_resolve; }
 }
 void Composition(bool after) {

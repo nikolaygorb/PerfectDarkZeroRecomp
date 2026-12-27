@@ -32,9 +32,9 @@ files. Select a toggle or an enumerated option with A/Enter, then use left/right
 to change its value in place; A/B finishes editing the row. The selected row's
 arrows also accept mouse clicks. Numeric options use the game's audio-style
 slider, and bindings use the key capture screen. Apply saves the draft and applies
-live settings; Discard cancels edits since Apply, and Reset stages release defaults.
-Rows marked `[R]` take effect after restarting. The menu requires Native rendering
-and valid `hardware.toml` and `mapping.toml` files.
+live settings, bindings included; Discard cancels edits since Apply, and Reset
+stages release defaults. Rows marked `[R]` take effect after restarting. The menu
+requires Native rendering and valid `hardware.toml` and `mapping.toml` files.
 
 PDZ's own post effects can be overridden in Launcher > Graphics or in
 `hardware.toml`: `pdz_disable_motion_blur = true` disables motion blur and
@@ -209,17 +209,20 @@ mid-function hooks are in [`../patches.toml`](../patches.toml).
 
 | Key | Effect |
 |---|---|
-| `pdz_fix_door_motion` | Doors and other animated props open fully above 30 FPS. [`src/timing/rate_fixes.cpp`](../src/timing/rate_fixes.cpp), as the three below. |
+| `pdz_fix_door_motion` | Doors and other animated props open fully above 30 FPS. [`src/timing/rate_fixes.cpp`](../src/timing/rate_fixes.cpp), as the four below. |
 | `pdz_fix_turret_rate` | Bridge's ship turret aims at Rare's 30 FPS speed. |
 | `pdz_fix_idle_fidget_rate` | Gun idle fidgets come at Rare's 30 FPS rate. |
 | `pdz_fix_screen_flicker_rate` | Framebuffer-effect screen flicker starts at Rare's 30 FPS rate. |
+| `pdz_fix_blink_rate` | Characters blink at Rare's 30 FPS rate. |
 | `pdz_fix_camera_motor_rate` | Security camera and sentry motor sounds use the original turning threshold above 30 FPS. Movement, volume, range and stop/start rules stay original. [`src/timing/rate_fixes.cpp`](../src/timing/rate_fixes.cpp). |
 | `pdz_fix_near_effects` | Particle buffers near any active listener move every frame, including just outside the view, instead of catching up in 0.5 s steps. `pdz_near_effects_distance` (`12.0`, `1`-`100`) is the distance in metres. [`src/timing/near_effects.cpp`](../src/timing/near_effects.cpp). |
 | `pdz_fix_scripted_visuals` | Above 30 FPS, interpolate local players' poses during scripted moves (such as mounting a turret) and the animated camera. Uses the game's linear sampling; root motion, collision, animation clocks and events keep their original behavior. [`src/timing/scripted_visuals.cpp`](../src/timing/scripted_visuals.cpp). |
 | `pdz_fix_ramp_step` | Above 30 FPS the player's wall check sees Rare's 30 FPS move at low edges (Subway's end-train ramp); walls are unchanged. `pdz_fix_ramp_step_edge` (`0.2`, `0`-`1`) is the share of the push that counts as a low edge. [`src/timing/ramp_step.cpp`](../src/timing/ramp_step.cpp). |
+| `pdz_fix_move_stop` | Joanna stops when the stick is let go; above 30 FPS she kept creeping about 1 cm/s. [`src/timing/move_stop.cpp`](../src/timing/move_stop.cpp). |
 | `pdz_fix_ai_semiauto_rhythm` | Enemies with semi-automatic guns fire at Rare's 30 FPS rhythm (they fired up to 2x / 4x faster at 60 / 120 FPS). [`src/fixes/ai_rate_fixes.cpp`](../src/fixes/ai_rate_fixes.cpp), as the one below. |
 | `pdz_fix_ai_taunt_rate` | Subway's pre-fight taunts start at Rare's 30 FPS rate. |
 | `pdz_fix_distant_lights` | Off by default. Distant lights no longer switch on and off as the camera turns: kept by distance from the camera, not depth along the view. It only drops lights (those past the range that showed at the edge of the view); to draw further, use `pdz_light_draw_distance`. `pdz_distant_lights_reach` (`1.0`, `0.05`-`4`) multiplies the distance: above 1 lights go out nearer. [`src/fixes/distant_lights.cpp`](../src/fixes/distant_lights.cpp). |
+| `pdz_fix_water_glows` | Rare's bug: water no longer covers the lamp glows in front of it (Nightclub's harbour). [`src/fixes/water_glows.cpp`](../src/fixes/water_glows.cpp). |
 | `pdz_fix_tu_datacore_null`, `pdz_fix_tu_bot_task_null`, `pdz_fix_tu_base_slot_null` | Title Update 3 null checks: the Datacore script's tracked character, bot tasks without their mode object, empty slots of the multiplayer base table. [`src/fixes/tu_fixes.cpp`](../src/fixes/tu_fixes.cpp), as the rows below. |
 | `pdz_fix_tu_lv10_health` | Title Update 3: the Jungle script gives list entry 14 the 15000 health entry 13 gets. |
 | `pdz_fix_tu_flag_drop` | Title Update 3: a destroyed flag weapon drops the flag only when its holder is the carrier. |
@@ -231,7 +234,13 @@ mid-function hooks are in [`../patches.toml`](../patches.toml).
 | `pdz_fix_ai_dodge_facing`, `pdz_fix_ai_dodge_clearance` | Rare's bugs: the FacingRight dodge never played, and backwards dodges checked for room in front. |
 | `pdz_fix_ai_corner_speed` | Rare's bug: an off-by-one made enemies stop at 85-90 degree path corners instead of slowing down. |
 | `pdz_fix_ai_speech_remap` | Rare's bug: Nightclub's guards asked for a Mansion line their voices don't have and stayed silent; they say their own line. |
-| `pdz_fix_autoaim_zoom_bend` | Rare's bug: zoomed shots bent by auto-aim overshot the target by 1 / (1 - zoom). [`src/fixes/aim_fixes.cpp`](../src/fixes/aim_fixes.cpp). |
+| `pdz_fix_autoaim_zoom_bend` | Rare's bug: zoomed shots bent by auto-aim overshot the target by 1 / (1 - zoom). [`src/fixes/aim_fixes.cpp`](../src/fixes/aim_fixes.cpp), as the next one. |
+| `pdz_fix_spread_cap_order` | Rare's bug: the first shot after standing up or leaving the zoom could spread wider than that stance allows. |
+| `pdz_fix_ai_look_hold` | Guards who lose sight of their target for a moment keep looking at it for 0.25 s instead of twitching, more often at high frame rates. [`src/fixes/look_hold.cpp`](../src/fixes/look_hold.cpp). |
+| `pdz_fix_reflection_visibility` | Rare's bug: tall buildings left the water's reflection when they left the screen. Draws the whole level in the reflection, which costs some GPU time near water. Datacore and Trinity keep the original. [`src/fixes/reflection_visibility.cpp`](../src/fixes/reflection_visibility.cpp). |
+| `pdz_fix_cue_names` | Rare's bug: lines and sounds that never played because the game asks for a wrong name (Joanna at the Mansion door, bullets hitting wood, enemies' fight lines). [`src/fixes/cue_names.cpp`](../src/fixes/cue_names.cpp). |
+| `pdz_fix_lab_tannoy_repeat` | Laboratory's power cut apology plays three times per power cut, not until the mission ends. [`src/fixes/lab_tannoy.cpp`](../src/fixes/lab_tannoy.cpp). |
+| `pdz_subtitles` | Subtitles for speech, in missions and in cutscenes. Rare left the texts and the options on the disc but turned both off; this brings them back. Turn them on in the game: Options > Game Setup > Ingame Subtitles / Cutscene Subtitles. Off: the options are greyed out, as in the original. [`src/fixes/subtitles.cpp`](../src/fixes/subtitles.cpp). |
 | `pdz_bots_31` | Offline multiplayer: up to 31 bots (32 players) instead of 15. Applies when the match setup opens. [`src/mod/bot_limit.cpp`](../src/mod/bot_limit.cpp). |
 
 ## Split-screen
@@ -282,11 +291,12 @@ game itself decides how split-screen looks and when it accepts new players.
 | `mnk_mouse` | bool | `true` | Routes mouse movement to the right stick when `mnk_mode` is on. Off means the right stick only comes from the `keybind_rstick_*` keys. |
 | `mnk_sensitivity` | double | `5.0` | Mouse sensitivity for the right stick, range `0.01`-`10.0` (SDK default `1.0`). With `pdz_mouse_look` on it only applies where native mouse look doesn't run (menus, cutscenes, vehicles). |
 | `right_stick_deadzone_percentage` | double | `0.2` | Dead zone on the right stick, as a fraction of its range (SDK default `0.0`). |
-| `pdz_mouse_look` | bool | `true` | Native mouse look: on foot the mouse turns the camera directly, skipping the game's stick dead zone, response curve and acceleration (aim assist still applies). Hook in [`src/mouse/mouse_look_hook.cpp`](../src/mouse/mouse_look_hook.cpp). Needs `mnk_mode` and `mnk_mouse`. |
+| `pdz_mouse_look` | bool | `true` | Native mouse look: on foot the mouse turns the camera directly, skipping the game's stick dead zone, response curve and acceleration. Hook in [`src/mouse/mouse_look_hook.cpp`](../src/mouse/mouse_look_hook.cpp). Needs `mnk_mode` and `mnk_mouse`. |
 | `pdz_mouse_sensitivity` | double | `2.0` | Native mouse look: camera turn per mouse count = 0.022 deg x this. Range `0.01`-`100.0`. Independent of the in-game sensitivity option. |
 | `pdz_mouse_invert_x` / `pdz_mouse_invert_y` | bool | `false` | Invert native mouse look axes. The in-game Invert option doesn't apply to it. |
 | `pdz_mouse_zoom_scaling` | bool | `true` | Scale native mouse look by `tan(fov/2) / tan(pdz_fov/2)` while zoomed, so the picture moves under the mouse at the same rate. |
 | `pdz_mouse_zoom_sensitivity` | double | `1.0` | Extra factor on native mouse look while zoomed in. |
+| `pdz_mouse_auto_aim_off` | bool | not in the file: `true` | No auto-aim (neither turning the view nor bending shots) while native mouse look aims. Moving a controller's right stick brings it back. |
 | `pdz_mouse_menu_pointer` | bool | not in the file: `true` | The mouse in menus: point and left-click selects, right-click goes back, middle-click is Start, side buttons are LB / RB, the wheel moves up / down (Shift: left / right, Ctrl: LB / RB). [`src/mouse/menu_pointer.cpp`](../src/mouse/menu_pointer.cpp), ported from Perfect-Dark-Zero-Reinstated. |
 | `pdz_mouse_steer` | bool | not in the file: `true` | The mouse steers the CamSpy, the guided rocket, the hovercraft and the jetpack (as the right stick) and aims mounted turrets directly. [`src/mouse/steer_look.cpp`](../src/mouse/steer_look.cpp), ported from PerfectDarkZeroRestored. |
 | `pdz_fix_rocket_control_back` | bool | not in the file: `true` | Return the mouse to the player as soon as a guided rocket explodes. The rocket's remaining controller updates no longer claim it. [`src/mouse/steer_look.cpp`](../src/mouse/steer_look.cpp). |

@@ -1,5 +1,3 @@
-// A comparison is a temporary edit of one live flag. XUI keeps ownership
-// of the draft, including Apply, Discard and the unsaved-changes prompt.
 #include "graphics_compare.h"
 #include "model.h"
 #include "../render/far_lighting.h"
@@ -7,14 +5,17 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cfloat>
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <exception>
+#include <filesystem>
 #include <fstream>
 #include <memory>
 #include <utility>
 
+#include <fmt/format.h>
 #include <imgui.h>
 #include <rex/cvar.h>
 #include <rex/filesystem.h>
@@ -168,12 +169,25 @@ namespace pc_settings::comparison
       return at;
     }
 
+    // The overlay's own font is 10 pixels high and blurs at this size. The
+    // atlas is built once, so there is a font for each range of window sizes.
+    constexpr std::array kFontSizes{24.f, 48.f, 96.f};
+    std::array<ImFont *, kFontSizes.size()> fonts{}; // Null without the font's file.
+
+    ImFont *FontFor(float size)
+    {
+      for (size_t i = 0; i < fonts.size(); ++i)
+        if (fonts[i] && (size <= kFontSizes[i] || i + 1 == fonts.size())) return fonts[i];
+      return ImGui::GetFont();
+    }
+
     void Text(const Layout &at, float center, float y, float room, ImU32 color, const std::string &text)
     {
-      const float font = ImGui::GetFontSize(), width = std::max(1.f, ImGui::CalcTextSize(text.c_str()).x);
-      const float size = std::min(19 * at.scale, room * at.size.x * font / width);
-      ImGui::GetForegroundDrawList()->AddText(ImGui::GetFont(), size,
-          {at.X(center) - width * size / font / 2, y - size / 2}, color, text.c_str());
+      const float full = 23 * at.scale;
+      const float width = std::max(1.f, FontFor(full)->CalcTextSizeA(full, FLT_MAX, 0, text.c_str()).x);
+      const float fit = std::min(1.f, room * at.size.x / width), size = full * fit;
+      ImGui::GetForegroundDrawList()->AddText(FontFor(size), size,
+          {at.X(center) - width * fit / 2, y - size / 2}, color, text.c_str());
     }
 
     class Viewer final : public rex::ui::ImGuiDialog
@@ -267,7 +281,8 @@ namespace pc_settings::comparison
         if (starting || compiling)
         {
           // The renderer may still show the plain or the previous picture.
-          message = starting ? "Starting the upscaler. The first time can take a while..." : "Compiling shaders...";
+          message = fmt::format("{}... {} s", starting ? "Starting the upscaler" : "Compiling shaders",
+                                int(now - start_time));
           start_frame = last_frame = frame;
           last_progress = now;
           if (now - start_time > kStartLimit)
@@ -532,6 +547,20 @@ namespace pc_settings::comparison
     };
 
     std::unique_ptr<Viewer> viewer;
+  }
+
+  void AddFonts(ImFontAtlas *atlas)
+  {
+    const auto file = rex::filesystem::GetExecutableFolder() / "launcher" / "fonts" / "Rajdhani-Bold.ttf";
+    const auto path = rex::path_to_utf8(file);
+    std::error_code error;
+    if (!std::filesystem::is_regular_file(file, error))
+    {
+      REXLOG_WARN("Compare graphics: no {}, the overlay's font is used", path);
+      return;
+    }
+    for (size_t i = 0; i < fonts.size(); ++i)
+      fonts[i] = atlas->AddFontFromFileTTF(path.c_str(), kFontSizes[i]);
   }
 
   void Init(rex::ui::ImGuiDrawer *drawer, rex::ui::ImmediateDrawer *immediate, std::function<bool()> busy)

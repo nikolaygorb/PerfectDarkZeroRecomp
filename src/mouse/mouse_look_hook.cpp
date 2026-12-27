@@ -13,7 +13,7 @@
 // The hook is on sub_8259FD70: it is reached only from those two, after the clamp and only
 // when the player has look control. Mouse counts are an angle, not a rate: they go straight
 // into the view's yaw (+5744) and pitch (+5748), clamped to the same limit; the curve, the
-// acceleration and the in-game sensitivity are skipped, the aim assist still applies.
+// acceleration and the in-game sensitivity are skipped, and so is the aim assist (pdz_mouse_auto_aim_off).
 // Turning right lowers the yaw (from the stick path); the pitch grows downward (checked in
 // game - the stick path alone suggested the opposite).
 //
@@ -24,6 +24,7 @@
 #include <rex/hook.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -44,6 +45,9 @@ REXCVAR_DEFINE_DOUBLE(pdz_mouse_zoom_sensitivity, 1.0, "Mouse",
                       "the FOV")
     .range(0.01, 10.0)
     .lifecycle(rex::cvar::Lifecycle::kHotReload);
+REXCVAR_DEFINE_BOOL(pdz_mouse_auto_aim_off, true, "Mouse",
+                    "No auto-aim while native mouse look aims; the right stick brings it back")
+    .lifecycle(rex::cvar::Lifecycle::kHotReload);
 
 namespace
 {
@@ -60,6 +64,9 @@ namespace
   // merges keyboard and mouse into user 0).
   constexpr uint32_t kPlayerInput = 6560;
   constexpr uint32_t kInputUserIndex = 1152;
+  constexpr uint32_t kInputStickX = 1188;
+  constexpr uint32_t kInputStickY = 1192;
+  constexpr float kStickAims = 0.3f; // past a worn stick's drift
 
   // Player zoom: vtable +656 returns 1 - player+6812.
   constexpr uint32_t kVtblZoom = 656;
@@ -73,6 +80,9 @@ namespace
   constexpr float kFallbackPitchLimit = 85.0f;
 
   constexpr double kRadiansPerDegree = 3.14159265358979323846 / 180.0;
+
+  // The player whose last aiming was the mouse's; 0 = the stick's.
+  std::atomic<uint32_t> g_mouse_aims{0};
 
   uint32_t LoadBe32(const uint8_t *base, uint32_t address)
   {
@@ -164,6 +174,19 @@ namespace
     return angle;
   }
 
+  void NoteAimDevice(const uint8_t *base, uint32_t player, uint32_t input, const pdz::mouse::Turn &turn)
+  {
+    if (turn.yaw != 0.0 || turn.pitch != 0.0)
+    {
+      g_mouse_aims.store(player, std::memory_order_relaxed);
+    }
+    else if (std::fabs(LoadBeFloat(base, input + kInputStickX)) > kStickAims ||
+             std::fabs(LoadBeFloat(base, input + kInputStickY)) > kStickAims)
+    {
+      g_mouse_aims.store(0, std::memory_order_relaxed);
+    }
+  }
+
   void ApplyMouseLook(uint8_t *base, uint32_t player, uint32_t view)
   {
     auto &look = pdz::mouse::MouseLook::Get();
@@ -202,6 +225,7 @@ namespace
     {
       return;
     }
+    NoteAimDevice(base, player, input, *turn);
 
     const float yaw_in = LoadBeFloat(base, view + kViewYaw);
     const float pitch_in = LoadBeFloat(base, view + kViewPitch);
@@ -226,10 +250,20 @@ namespace
   }
 } // namespace
 
+bool pdz::mouse::AutoAimOff(uint32_t player)
+{
+  return player && player == g_mouse_aims.load(std::memory_order_relaxed) &&
+         REXCVAR_GET(pdz_mouse_auto_aim_off) && MouseLook::Get().Enabled();
+}
+
 // sub_8259FD70(player, view, look state, f1, f2 = dt): aim assist, the last step of the
 // look update.
 REX_HOOK_RAW(sub_8259FD70)
 {
-  ApplyMouseLook(base, ctx.r3.u32, ctx.r4.u32);
-  __imp__sub_8259FD70(ctx, base);
+  const uint32_t player = ctx.r3.u32;
+  ApplyMouseLook(base, player, ctx.r4.u32);
+  if (!pdz::mouse::AutoAimOff(player))
+  {
+    __imp__sub_8259FD70(ctx, base);
+  }
 }

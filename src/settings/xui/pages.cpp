@@ -73,9 +73,11 @@ namespace pc_settings::xui
       }
       if (page.section == "Controls")
         add("Key bindings", "page_Bindings", "Keyboard, mouse and PC action bindings.");
-      if (paused && page.section == "Graphics")
-        add("Compare graphics", "action_compare",
-            "Drag the divider to compare a live setting with a proposed value. Select Apply in PC Settings to save.");
+      // Enabled in the main menu too: a disabled row can't be focused to show its help.
+      if (page.section == "Graphics")
+        add("Compare graphics", paused ? "action_compare" : "action_none", paused
+            ? "Drag the divider to compare a live setting with a proposed value. Select Apply in PC Settings to save."
+            : "Available while paused during a mission.");
       if (page.offset) add("Previous page", "action_previous", "Previous settings.");
       if (end < entries.size()) add("Next page", "action_next", "More settings.");
     }
@@ -92,7 +94,9 @@ namespace pc_settings::xui
       const bool single = SingleKeyBinding(entry.row);
       const bool enabled = session.Enabled(page.entry);
       content.title = entry.row.label;
-      content.help = "Current: " + ValueLabel(entry) + ". Esc cancels capture; Delete clears.";
+      content.help = "Current: " + ValueLabel(entry) + (entry.Changed()
+          ? ". Select Apply on the PC Settings page to use it."
+          : ". Esc cancels capture; Delete clears.");
       add("Replace binding", "action_replace", single
           ? "Press a single key, without Shift, Ctrl or Alt."
           : "Press a key, mouse button or wheel direction.", enabled);

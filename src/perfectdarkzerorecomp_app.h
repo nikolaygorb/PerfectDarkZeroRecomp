@@ -4,7 +4,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <cstdlib>
+#include <span>
 
 #include <rex/cvar.h>
 #include <rex/logging.h>
@@ -50,10 +52,23 @@ public:
   }
 
   // void OnLoadXexImage(std::string& xex_image) override {}
+  std::span<const uint64_t> CompatibleXexFingerprints() const override
+  {
+    static constexpr uint64_t kFingerprints[] = {
+        0x42947AF0D2B6220F, // media ID 6A78E206 in Jabberwocky's Russian translation: only its subtitle patch differs
+    };
+    return kFingerprints;
+  }
+
   void OnPostLoadXexImage() override
   {
     game_patches::ApplyStartupPatches();
     pdz::engine::Initialize();
+  }
+
+  void OnConfigureFonts(ImFontAtlas *atlas) override
+  {
+    pc_settings::comparison::AddFonts(atlas);
   }
 
   void OnCreateDialogs(rex::ui::ImGuiDrawer *drawer) override

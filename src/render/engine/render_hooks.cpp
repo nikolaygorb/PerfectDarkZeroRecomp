@@ -3,10 +3,12 @@
 #include "../../patches/patches.h"
 #include "../../settings/graphics_compare.h"
 
+#include <rex/graphics/title_shader.h>
 #include <rex/hook.h>
 
 REX_EXTERN(__imp__sub_82611C70);  // Composition
 REX_EXTERN(__imp__sub_826CFC10);  // Swap (hooked by timing/cutscene_frame_cap_hook.cpp)
+REX_EXTERN(__imp__sub_826D4010);  // CreatePS
 REX_EXTERN(__imp__sub_826D43B8);  // CreateVS
 REX_EXTERN(__imp__sub_826DA198);  // Draw
 REX_EXTERN(__imp__sub_826DA3D8);  // DrawIndexed
@@ -26,8 +28,15 @@ REX_HOOK_RAW(sub_82611C70) {
 // CreateVS(source): the returned object identifies the world view shader.
 REX_HOOK_RAW(sub_826D43B8) {
   const uint32_t source = ctx.r3.u32;
+  rex::graphics::title::OnShaderCreated(source);
   __imp__sub_826D43B8(ctx, base);
   if (scene::Enabled()) scene::OnCreateVS(source, ctx.r3.u32);
+}
+
+// CreatePS(source).
+REX_HOOK_RAW(sub_826D4010) {
+  rex::graphics::title::OnShaderCreated(ctx.r3.u32);
+  __imp__sub_826D4010(ctx, base);
 }
 
 // Draw / DrawIndexed(device, ...): the camera marker follows the first world view draw.

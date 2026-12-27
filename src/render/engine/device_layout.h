@@ -9,6 +9,7 @@ namespace pdz::engine {
 
 inline constexpr uint32_t kDeviceBytes = 0x5080;
 inline constexpr uint32_t kConstantBegin = 1920;  // VS float constants (big-endian).
+inline constexpr uint32_t kDepthInfo = 11464;     // RB_DEPTH_INFO, written to the GPU by the next draw.
 
 inline uint32_t Be32(const uint8_t* p) {
   return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 | p[3];

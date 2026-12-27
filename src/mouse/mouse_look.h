@@ -35,6 +35,9 @@ namespace pdz::mouse
     double pitch; // + = look down
   };
 
+  // mouse_look_hook.cpp: pdz_mouse_auto_aim_off is on and this player aims with the mouse, not the stick.
+  bool AutoAimOff(uint32_t player);
+
   class MouseLook final : public rex::ui::WindowInputListener, public rex::ui::WindowListener
   {
   public:

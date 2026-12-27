@@ -14,9 +14,7 @@ namespace pc_settings
   bool Entry::Restart() const
   {
     const auto *flag = rex::cvar::GetFlagInfo(row.key);
-    // The SDK reads binding strings on input threads without the cvar lock.
-    return row.restart || row.kind == RowKind::kKeybind ||
-           (flag && flag->lifecycle != rex::cvar::Lifecycle::kHotReload);
+    return row.restart || (flag && flag->lifecycle != rex::cvar::Lifecycle::kHotReload);
   }
 
   bool SingleKeyBinding(const Row &row)
