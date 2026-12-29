@@ -123,6 +123,10 @@ upscaler or anti-aliasing) and the logs. Its page for this game is
 
 ## Mods
 
+### Xbox / PlayStation / Keyboard+Mouse hints
+
+The original key-press prompts have been replaced by an automatic detection mode.
+
 ### Third-person camera
 
 Press **V** in game to switch between first and third person. Set

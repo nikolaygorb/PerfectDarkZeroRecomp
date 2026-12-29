@@ -8,6 +8,7 @@ database, this README, and reference pages copied from the SDK's `docs/`.
 |---|---|
 | [`hardware.toml`](hardware.toml) | Renderer/backend, image quality, window, vsync, resolution, debug output, gameplay patches, language, local split-screen players |
 | [`mapping.toml`](mapping.toml) | Input backend, keyboard and mouse, native mouse look, key bindings |
+| [`button_icons.toml`](button_icons.toml) | Where the game's textures have button icons, for the `button_icons` setting. Not a settings file: nothing to change here |
 | [`gamecontrollerdb.txt`](gamecontrollerdb.txt) | SDL gamepad mappings for controllers it doesn't already recognize - not hand-authored, see below |
 | [`faq.md`](faq.md) | Every SDK graphics option (copy of the SDK's `graphics-options.md`) |
 | [`split-screen.md`](split-screen.md) | Split-screen players and device assignment (copy of the SDK page) |
@@ -286,6 +287,7 @@ game itself decides how split-screen looks and when it accepts new players.
 |---|---|---|---|
 | `input_backend` | string | `"sdl"` | `""` is rejected by validation (logs a warning, falls back to default) - must be an explicit `"sdl"`, `"xinput"`, or `"nop"` (input disabled). |
 | `hid_mappings_file` | string | `"gamecontrollerdb.txt"` | Extra SDL gamepad mappings loaded for controllers SDL doesn't already recognize, or `""` to skip. `gamecontrollerdb.txt` next to the exe is staged by `CMakeLists.txt` from [`gamecontrollerdb.txt`](gamecontrollerdb.txt) in this folder, sourced from [mdqinc/SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) - re-copy that file from upstream any time to refresh it. |
+| `button_icons` | string | `"auto"` | Button icons in the game's prompts: `original` (Xbox), `playstation`, `keyboard` (your key bindings; of several keys the first in the list) or `auto` (the device used last). Changes while the game runs. The textures they are in are listed in [`button_icons.toml`](button_icons.toml). |
 | `guide_button` | bool | `true` | Whether the controller Guide/PS button is routed to the guest. |
 | `mnk_mode` | bool | `true` | Enables keyboard-as-controller input, merged in alongside any physical gamepad (see below). |
 | `mnk_mouse` | bool | `true` | Routes mouse movement to the right stick when `mnk_mode` is on. Off means the right stick only comes from the `keybind_rstick_*` keys. |

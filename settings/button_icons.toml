@@ -1,0 +1,38 @@
+# Where Perfect Dark Zero keeps its button icons, for the SDK's button_icons setting
+# (docs/texture-replacement.md of the SDK, "Button icons"). key: the hash of the game's texture;
+# rect: x, y, width, height of an icon in it. No pictures here: the SDK draws them.
+
+sheet = [
+  { key = "618595209f545e63", size = [32, 32], format = 19, cells = [{ button = "a", rect = [0, 0, 32, 32] }] },  # abutton
+  { key = "b552dfa709d28c93", size = [32, 32], format = 19, ink = "#A0A0A0", cells = [{ button = "a", rect = [0, 0, 32, 32] }] },  # abutton_disabled
+  { key = "f5414d076b6e80c4", size = [32, 32], format = 19, cells = [{ button = "back", rect = [0, 0, 32, 32] }] },  # backbutton
+  { key = "4d47db0841f4a9f5", size = [32, 32], format = 19, cells = [{ button = "b", rect = [0, 0, 32, 32] }] },  # bbutton
+  { key = "b78a2e128e42652e", size = [64, 64], format = 19, cells = [{ button = "dpad", rect = [0, 0, 64, 64] }] },  # dpad_taunt
+  { key = "7665d532636d7dc2", size = [32, 32], format = 19, cells = [{ button = "left_shoulder", rect = [0, 0, 32, 32] }] },  # left_bumper
+  { key = "a4473acd5af16229", size = [54, 54], format = 19, cells = [{ button = "dpad_x", rect = [0, 0, 54, 54] }] },  # leftright
+  { key = "7dafadb15b4fc293", size = [32, 32], format = 19, cells = [{ button = "left_trigger", rect = [0, 0, 32, 32] }] },  # ltrigger
+  { key = "cdf12d20f9b1b777", size = [32, 32], format = 19, cells = [{ button = "right_shoulder", rect = [0, 0, 32, 32] }] },  # right_bumper
+  { key = "2d6638222b321fee", size = [32, 32], format = 19, cells = [{ button = "right_trigger", rect = [0, 0, 32, 32] }] },  # rtrigger
+  { key = "a92092967c685991", size = [32, 32], format = 19, cells = [{ button = "start", rect = [0, 0, 32, 32] }] },  # startbutton
+  { key = "65d131fd11d3d1a7", size = [32, 32], format = 19, cells = [{ button = "x", rect = [0, 0, 32, 32] }] },  # xbutton
+  { key = "a9d2e2c58e52f9d1", size = [32, 32], format = 19, cells = [{ button = "y", rect = [0, 0, 32, 32] }] },  # ybutton
+  { key = "c1eb9bca8cc67a71", size = [64, 64], format = 19, cells = [{ button = "start", rect = [17, 35, 31, 24] }] },  # dpal_updated: Start under a document
+  # The pad of the tutorial.
+  { key = "44aedd6c68db6193", size = [256, 256], format = 19, ink = "#0D65EB", scale = 4, cells = [
+    { button = "left_trigger", rect = [54, 53, 21, 25] },
+    { button = "right_trigger", rect = [184, 53, 21, 25] },
+    { button = "left_shoulder", rect = [45, 81, 32, 14] },
+    { button = "right_shoulder", rect = [182, 81, 32, 14] },
+    { button = "back", rect = [87, 122, 26, 15] },
+    { button = "start", rect = [146, 122, 26, 15] },
+    { button = "y", rect = [192, 103, 19, 21] },
+    { button = "x", rect = [172, 119, 21, 17] },
+    { button = "b", rect = [210, 119, 21, 17] },
+    { button = "a", rect = [174, 136, 55, 18] },
+    { button = "rstick", rect = [143, 148, 41, 23] },
+    { button = "rstick_press", rect = [143, 171, 41, 14] },
+    { button = "dpad", rect = [71, 146, 42, 40] },
+    { button = "lstick", rect = [36, 116, 41, 23] },
+    { button = "lstick_press", rect = [36, 139, 41, 14] },
+  ] },  # 360padfront
+]
