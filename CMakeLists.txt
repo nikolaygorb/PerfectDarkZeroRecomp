@@ -88,6 +88,7 @@ set(PERFECTDARKZERORECOMP_SOURCES
     src/render/engine/engine.cpp
     src/render/engine/scene_probe.cpp
     src/render/engine/render_hooks.cpp
+    src/render/shader_loading_hook.cpp
     src/timing/physics_step_hook.cpp
     src/timing/frame_rate.cpp
     src/timing/cutscene_frame_cap_hook.cpp
